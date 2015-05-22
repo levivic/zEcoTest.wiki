@@ -1,4 +1,4 @@
-The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by following these instructions.
+The [Open Source Puppet 4.0.0] (https://puppetlabs.com/puppet/puppet-open-source) can be built on RHEL7/ RHEL 6 on IBM z System by following these instructions.
 
 ## Puppet master installation
 
