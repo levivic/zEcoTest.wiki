@@ -65,14 +65,14 @@ The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by fo
     $ puppet resource user puppet ensure=present gid=puppet shell='/sbin/nologin'
     ```
 
-9. Modify the `$condir/puppet.conf`. Change the values of dns_alt/_names and server (both in the main or master section) as follows:
+9. Modify the `$condir/puppet.conf`. If we assume the hostname of the master machine is master.ibm.com, change the values of dns_alt/_names and server (both in the main or master section) as follows:
 
     ```
-    dns_alt_names = puppet,lozlnx16.canlab.ibm.com
-    server=lozlnx16.canlab.ibm.ca
+    dns_alt_names = puppet,master.ibm.com
+    server=master.ibm.com
     ```
 
-    make sure the value of server setting is the hostname of the master machine and it is DNS resolvable to the agent machine.
+    make sure the value of server is the hostname of the master machine and it is DNS resolvable to the agent machine.
 
 10. The Puppet master runs on TCP port 8140. This port needs to be open on your master’s firewall (and any intervening firewalls and network devices), and your client must be able to route and connect to the master. To do this, you need to have an appropriate firewall rule on your master, such as the following rule for the Netfilter firewall:
 
@@ -138,11 +138,11 @@ The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by fo
 
     in vi, type "/configtimeout", press "n" to locate the setting "configtimeout" and input a "#" in front of it to comment it.
 
-8. Modify the `$condir/puppet.conf`. Change the values of dns_alt_names and server (both in the main or master section) as follows:
+8. Modify the `$condir/puppet.conf`. If we assume the hostname of the master machine is master.ibm.com, change the values of dns_alt_names and server (both in the main or master section) as follows:
 
     ```
-    dns_alt_names = puppet,lozlnx16.canlab.ibm.com
-    server=lozlnx16.canlab.ibm.ca
+    dns_alt_names = puppet,master.ibm.com
+    server=master.ibm.com
     ```
 
     make sure the server is the hostname of the master machine and the agent hostname is DNS resolvable to the master machine.
@@ -153,13 +153,13 @@ The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by fo
 
 ## Connecting the Master and Agent for the first time
 
-1. On the master machine, run the master application:
+1. On the master machine (assuming with hostname master.ibm.com), run the master application:
 
     ```$ puppet master --verbose --no-daemonize```
 
     The --verbose option outputs verbose logging and the --no-daemonize option keeps the daemon in the foreground and redirects output to standard out. You can also add the --debug option to produce more verbose debug output from the daemon.
 
-  On the agent application:
+  On the agent application (assuming the hostname of the agent is agent.ibm.com):
 
     ```$ puppet agent --test```
 
@@ -171,16 +171,19 @@ The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by fo
 
     The list option displays all the certificates waiting to be signed. We can then sign our certificate using the sign option:
 
-    ```$ puppet cert sign lozlnx20.canlab.ibm.com```
+    ```$ puppet cert sign agent.ibm.com```
 
 3. Restart both master and client, now they should connect.
 
 4. If an error occurs, showing that
 
-    > Info: Retrieving pluginfacts  
-    > Error: /File[/opt/puppetlabs/puppet/cache/facts.d]: Could not evaluate: Could not retrieve information from environment production source(s) puppet:///pluginfacts  
-    > Info: Retrieving plugin  
-    > Error: /File[/opt/puppetlabs/puppet/cache/lib]: Could not evaluate: Could not retrieve information from environment production source(s) puppet://lozlnx16.canlab.ibm.com/plugins
+    > Info: Retrieving pluginfacts
+
+    > Error: /File[/opt/puppetlabs/puppet/cache/facts.d]: Could not evaluate: Could not retrieve information from environment production source(s) puppet:///pluginfacts
+
+    > Info: Retrieving plugin
+
+    > Error: /File[/opt/puppetlabs/puppet/cache/lib]: Could not evaluate: Could not retrieve information from environment production source(s) puppet://master.ibm.com/plugins
 
     This is because you don't have any plugins to syn yet, and the pluginsyn property is set to be true by default. So solutions are:
 
