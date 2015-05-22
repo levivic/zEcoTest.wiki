@@ -1,6 +1,6 @@
-This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6.5 is identical in the following recipe.
+The Open Source Puppet 4.0.0 can be built on RHEL7/ RHEL 6 on IBM z System by following these instructions.
 
-## Puppet MASTER installation on lozlnx16.canlab.ibm.com (RHEL 7.1)
+## Puppet master installation
 
 1. Install ruby and ruby gem
 
@@ -17,9 +17,9 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
 
     `$yum install wget`
 
-2. Edit the environment variable:  
+2. Edit the environment variable:
 
-    ```$ vi ˜/.bash_profile```  
+    ```$ vi ˜/.bash_profile```
 
     append `PATH=$PATH:/usr/local/bin`, and save.
 
@@ -38,10 +38,10 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
 5. Create necessary directories and files in `$condir`
 
     ```
-    $ puppet master --genconfig > /etc/puppetlabs/puppet/puppet.conf  
-    $ mkdir /etc/puppetlabs/puppet/modules  
-    $ mkdir /etc/puppetlabs/puppet/manifests  
-    $ cd /etc/puppetlabs/puppet  
+    $ puppet master --genconfig > /etc/puppetlabs/puppet/puppet.conf
+    $ mkdir /etc/puppetlabs/puppet/modules
+    $ mkdir /etc/puppetlabs/puppet/manifests
+    $ cd /etc/puppetlabs/puppet
     $ wget https://raw.githubusercontent.com/puppetlabs/puppet/master/conf/auth.conf
     ```
 
@@ -65,7 +65,7 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
     $ puppet resource user puppet ensure=present gid=puppet shell='/sbin/nologin'
     ```
 
-9. Modify the `$condir/puppet.conf`. Change the values of dns_alt/_names and server (both in the main or master section) as follows:  
+9. Modify the `$condir/puppet.conf`. Change the values of dns_alt/_names and server (both in the main or master section) as follows:
 
     ```
     dns_alt_names = puppet,lozlnx16.canlab.ibm.com
@@ -78,7 +78,7 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
 
     ```$ iptables -A INPUT -p tcp -m state --state NEW --dport 8140 -j ACCEPT```
 
-## Puppet Agent installation on lozlnx20.canlab.ibm.com (RHEL 6.5)
+## Puppet agent installation
 
 1. Install ruby and ruby gem
 
@@ -91,7 +91,7 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
     $ make install
     ```
 
-    If you do not have wget installed, perform 
+    If you do not have wget installed, perform
 
     ```$yum install wget```
 
@@ -163,7 +163,7 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
 
     ```$ puppet agent --test```
 
-    You can see the output from our connection. The agent has created a certificate signing request and a private key to secure our connection. Puppet uses SSL certificates to authenticate connections between the master and the agent. The agent sends the certificate request to the master and waits for the master to sign and return the certificate. At this point, the agent has exited after sending in its Certificate Signing Request (CSR). The agent will need to be rerun to check in and run Puppet after the CSR has been signed by the CA. You can configure puppet agent not to exit, but instead stay alive and poll periodically for the CSR to be signed. This configuration is called waitforcert and is generally only useful if you are also auto-signing certificates on the master.
+    You can see the output from our connection. The agent has created a certificate signing request and a private key to secure our connection. Puppet uses SSL certificates to authenticate connections between the master and the agent. The agent sends the certificate request to the master and waits for the master to sign and return the certificate. At this point, the agent has exited after sending in its Certificate Signing Request (CSR). The agent will need to be rerun to check in and run Puppet after the CSR has been signed by the CA. You can configure Puppet agent not to exit, but instead stay alive and poll periodically for the CSR to be signed. This configuration is called waitforcert and is generally only useful if you are also auto-signing certificates on the master.
 
 2. On the Master side. To complete the connection and authenticate our agent, we now need to sign the certificate the agent has sent to the master. We do this using puppet cert (or the puppetca binary) on the master:
 
@@ -184,5 +184,8 @@ This is to install Puppet 4.0.0 on RHEL. The installation on RHEL 7.1 and RHEL 6
 
     This is because you don't have any plugins to syn yet, and the pluginsyn property is set to be true by default. So solutions are:
 
-    1). Disable the setting in the agent's config file: pluginsyn=false. Or  
+    1). Disable the setting in the agent's config file: pluginsyn=false. Or
     2). Create at least one plugin.
+
+## Reference
+1. https://docs.puppetlabs.com/guides/install_puppet/pre_install.html
