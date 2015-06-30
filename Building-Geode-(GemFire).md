@@ -52,12 +52,10 @@ Once the new version of snappy-java (with s390x support, saying snappy-java-1.1.
 
 Modify the dependency section in $DIR/gemfire-core/build.gradle, update the snappy-java entry:
 
-    ```
     dependencies{
     	...
         compile 'org.xerial.snappy:snappy-java:1.1.2-RCx'
     }
-    ```
 
 ### Reference
 1. Download Geode: http://geode.incubator.apache.org/download/
