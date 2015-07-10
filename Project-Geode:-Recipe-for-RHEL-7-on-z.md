@@ -1,26 +1,30 @@
-The [Apache Geode] (http://geode.incubator.apache.org/) can be built and tested on Linux on z System (RHEL 7.1) with IBM JAVA by following these instructions.
+The [Apache Geode] (http://geode.incubator.apache.org/) can be built and tested on Linux on z System (RHEL 7.1) by following these instructions.
 
 NOTE: When following the steps below please use a standard permission user unless otherwise specified. It's suggested that you create a new working directory from which to execute the instructions below (unless otherwise specified).
 
-1. Install IBM JAVA
+1. Install JAVA, for example IBM JAVA
 
     ```
     $ sudo yum install java-1.7.1-ibm
+    ```
+   or Open JDK
+
+    ```
+    $ sudo yum install java-1.8.0-openjkd
     ```
 
    Set up java environment:
 
     ```
-    $ JAVA_HOME=/usr/lib/jvm/java-1.7.1-ibm/
+    $ JAVA_HOME=/usr/lib/jvm/java-*.*.*/
     $ export $JAVA_HOME
     ```
 
-2. Download and unzip Geode package
+2. Get Geode package
 
     ```
-    $ wget https://github.com/apache/incubator-geode/archive/develop.zip
-    $ unzip develop.zip
-    $ cd incubator-geode-develop
+    $ git clone https://github.com/apache/incubator-geode.git
+    $ cd incubator-geode
     ```
 
 3. Build a Snappy-java jar, which contains s390x support, following https://github.com/linux-on-ibm-z/docs/wiki/Building-Snappy-Java. Put the generated jar file, i.e., snappy-java-1.1.2.jar, in a directory, saying DIR.
@@ -40,12 +44,14 @@ NOTE: When following the steps below please use a standard permission user unles
         compile files('$DIR/snappy-java-1.1.2.jar')
     }
     ```
-5. Modify source code to support IBM JAVA, assuming you are now in the geode directory
+
+5. **Note: Step 5 is need for use of IBM JAVA only. If using openJDK, skip to step 6 directly.**
+   Modify source code to support IBM JAVA, assuming you are now in the geode directory
 
     ```
     $ vi ./gemfire-core/src/main/java/com/gemstone/gemfire/internal/cache/xmlcache/CacheXmlParser.java
     ```
-   
+  
    Navigate to function `public static CacheXmlParser parse(InputStream is)`, and add the following code at the beginning of this function,
 
     ```
