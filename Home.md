@@ -296,26 +296,26 @@ Replace it with
 
     2. Add the following content to the script  
         ````
-    #!/bin/bash
-    set -e
+        #!/bin/bash
+        set -e
         
-    echo "Running Unit testcases as puppet user"
-    declare -a unittests2
-    unittests2=$(ls spec/unit|egrep "ssl|face|indirector|network")
-    unittest_list2=($unittests2)
-    for i in "${unittest_list2[@]}"
-     do
-       bundle exec rspec "spec/unit/$i"
-     done
+        echo "Running Unit testcases as puppet user"
+        declare -a unittests2
+        unittests2=$(ls spec/unit|egrep "ssl|face|indirector|network")
+        unittest_list2=($unittests2)
+        for i in "${unittest_list2[@]}"
+        do
+          bundle exec rspec "spec/unit/$i"
+        done
         
-    echo "Running Integration testcases as puppet user"
-    declare -a integration2
-    integration2=$(ls spec/integration|egrep -v "data_binding.rb|provider|type")
-    integration_list2=($integration2)
-    for j in "${integration_list2[@]}"
-     do
-       bundle exec rspec "spec/integration/$j"
-    done
+        echo "Running Integration testcases as puppet user"
+        declare -a integration2
+        integration2=$(ls spec/integration|egrep -v "data_binding.rb|provider|type")
+        integration_list2=($integration2)
+        for j in "${integration_list2[@]}"
+        do
+          bundle exec rspec "spec/integration/$j"
+        done
     ````
 
   3. Switch user to puppet  
