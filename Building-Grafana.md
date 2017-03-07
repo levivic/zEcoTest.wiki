@@ -3,7 +3,7 @@
 [Grafana](https://www.rethinkdb.com/) is the tool for monitoring and metric analytics & dashboards for Graphite, InfluxDB & Prometheus & More http://grafana.org. The instructions provided below specify the steps to build Grafana v4.1.2 on IBM z Systems for Ubuntu 16.04, RHEL 7.3 and SLES 12 SP2:
 
 ### _**General Note:**_
-* _When following the steps below please use a standard permission user unless otherwise specified_
+* _When following the steps below please use a super permission user unless otherwise specified_
 * _A directory \<source root\> will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it_
 
 ## Building and Installing Grafana v4.1.2
