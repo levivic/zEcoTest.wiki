@@ -1,8 +1,10 @@
 For testing, you need jna with s390x support, meaning you have to port jna. The JNA from the ubuntu distro doesn't have libjnidispatch.so, so we need to build oursleves.
 
+```
 git clone https://github.com/java-native-access/jna.git
 cd jna
 git checkout 4.2.2
+```
 
 Make changes to the following files:
 ```diff
