@@ -1,158 +1,24 @@
-For testing, you need jna with s390x support, meaning you have to port jna. The JNA from the ubuntu distro doesn't have libjnidispatch.so, so we need to build oursleves.
+<!---PACKAGE:ONOS--->
+<!---DISTRO:Ubuntu 16.10--->
 
-```
-git clone https://github.com/java-native-access/jna.git
-cd jna
-git checkout 4.2.2
-```
+# Building ONOS 1.9.0
 
-Make changes to the following files:
-```diff
-diff --git a/build.xml b/build.xml
-index c74927b..c5f28c7 100644
---- a/build.xml
-+++ b/build.xml
-@@ -191,6 +191,7 @@
-           <os arch="ppc64le"/>
-           <os arch="ia64"/>
-           <os arch="aarch64"/>
-+          <os arch="s390x"/>
-         </or>
-       </and>
-     </condition>
-@@ -213,6 +214,9 @@
-     <condition property="jre.arch" value="x86-64">
-       <matches pattern="(x86_64|amd64|em64t)" string="${os.arch}"/>
-     </condition>
-+    <condition property="jre.arch" value="s390x">
-+      <matches pattern="(s390x)" string="${os.arch}"/>
-+    </condition>
-     <condition property="jre.arch" value="ppc">
-       <matches pattern="(powerpc|power)" string="${os.arch}"/>
-     </condition>
-@@ -424,6 +428,8 @@ com/sun/jna/linux-ia64/libjnidispatch.so;
-processor=ia64;osname=linux,
-com/sun/jna/linux-sparcv9/libjnidispatch.so;
-processor=sparcv9;osname=linux,
-+com/sun/jna/linux-s390x/libjnidispatch.so;
-+processor=s390x;osname=linux,
+[ONOS](http://onosproject.org/) (Open Network Operating System) is a software defined networking (SDN) OS for service providers that has scalability, high availability, high performance and abstractions to make it easy to create apps and services. The instructions provided below specify the steps to build ONOS 1.9.0 on IBM z Systems for Ubuntu 16.10:
 
-com/sun/jna/freebsd-x86/libjnidispatch.so;
-processor=x86;osname=freebsd,
-@@ -480,6 +486,9 @@ osname=macosx;processor=x86;processor=x86-64;processor=ppc
-       <zipfileset src="${lib.native}/linux-sparcv9.jar"
-                   includes="*jnidispatch*"
-                   prefix="com/sun/jna/linux-sparcv9"/>
-+      <zipfileset src="${lib.native}/linux-s390x.jar"
-+                  includes="*jnidispatch*"
-+                  prefix="com/sun/jna/linux-s390x"/>
-       <zipfileset src="${lib.native}/sunos-x86.jar"
-                   includes="*jnidispatch*"
-                   prefix="com/sun/jna/sunos-x86"/>
-@@ -610,6 +619,7 @@ osname=macosx;processor=x86;processor=x86-64;processor=ppc
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-ia64.jar" overwrite="true"/>
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-ppc.jar" overwrite="true"/>
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-ppc64.jar" overwrite="true"/>
-+    <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-s390x.jar" overwrite="true"/>
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-ppc64le.jar" overwrite="true"/>
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/linux-sparcv9.jar" overwrite="true"/>
-     <copy file="${lib.native}/out-of-date.jar" tofile="${lib.native}/freebsd-x86.jar" overwrite="true"/>
-diff --git a/native/Makefile b/native/Makefile
-index 5da5b60..65556ba 100644
---- a/native/Makefile
-+++ b/native/Makefile
-@@ -337,6 +337,10 @@ ifeq ($(ARCH),i386)
-   CC += -m32
-   LD += -m32
-endif
-+ifeq ($(ARCH),s390x)
-+  CC += -m64
-+  LD += -m64
-+endif
-endif
-endif
-diff --git a/src/com/sun/jna/NativeLibrary.java b/src/com/sun/jna/NativeLibrary.java
-index d60fce9..ce77791 100644
---- a/src/com/sun/jna/NativeLibrary.java
-+++ b/src/com/sun/jna/NativeLibrary.java
-@@ -917,6 +917,9 @@ public class NativeLibrary {
-             cpu = "arm";
-             libc = "-gnueabi";
-         }
-+        else if (Platform.isS390x()) {
-+            cpu = "s390x";
-+        }
+### _**General Note:**_
+* _A directory \<source root\> will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it_
 
-         return cpu + kernel + libc;
-     }
-diff --git a/src/com/sun/jna/Platform.java b/src/com/sun/jna/Platform.java
-index d826abc..824fb93 100644
---- a/src/com/sun/jna/Platform.java
-+++ b/src/com/sun/jna/Platform.java
-@@ -179,7 +179,8 @@ public final class Platform {
-             || "ia64".equals(ARCH)
-             || "ppc64".equals(ARCH) || "ppc64le".equals(ARCH)
-             || "sparcv9".equals(ARCH)
--            || "amd64".equals(ARCH)) {
-+            || "amd64".equals(ARCH)
-+            || "s390x".equals(ARCH)) {
-             return true;
-         }
-         return Native.POINTER_SIZE == 8;
-@@ -192,6 +193,13 @@ public final class Platform {
-         return false;
-     }
+## Building ONOS 1.9.0
 
-+    public static final boolean isS390x() {
-+        if (ARCH.startsWith("s390x")) {
-+            return true;
-+        }
-+        return false;
-+    }
-+
-     public static final boolean isPPC() {
-         if (ARCH.startsWith("ppc")) {
-             return true;
-@@ -221,6 +229,9 @@ public final class Platform {
-         else if ("x86_64".equals(arch) || "amd64".equals(arch)) {
-             arch = "x86-64";
-         }
-+        else if ("s390x".equals(arch)) {
-+            arch = "s390x";
-+        }
-        // Work around OpenJDK mis-reporting os.arch
-        // https://bugs.openjdk.java.net/browse/JDK-8073139
-        if ("ppc64".equals(arch) && "little".equals(System.getProperty("sun.cpu.endian"))) {
-```
-
-====
-```
-apt-get update
-apt-get install wget rpm2cpio openjdk-8-jdk git
-
-wget ftp://rpmfind.net/linux/fedora-secondary/releases/25/Everything/s390x/os/Packages/j/jna-4.2.2-1.fc25.s390x.rpm
-apt-get install rpm2cpio
-rpm2cpio jna-4.2.2-1.fc25.s390x.rpm | cpio -i --make-directories
-cp usr/lib64/jna/libjnidispatch.so /usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x
-cp usr/share/java/jna.jar /usr/share/java
-
-cd /<source_root>/
-git clone https://github.com/opennetworkinglab/onos.git
-cd onos
-git checkout 1.9.0
-export ONOS_ROOT=/<source_root>/onos
-source $ONOS_ROOT/tools/dev/bash_profile
-$ONOS_ROOT/tools/build/onos-buck build onos --show-output
-```
-=====
-
-Build from scratch
-https://wiki.onosproject.org/display/ONOS/ONOS+from+Scratch#ONOSfromScratch-2.Installrequiredsoftware
+### Step 1: Install the dependencies
 
 ```
 apt-get update
 apt-get install wget rpm2cpio openjdk-8-jdk git openjfx
+```
 
+You need to install Java Native Access (JNA) libraries:
+```
 wget ftp://rpmfind.net/linux/fedora-secondary/releases/25/Everything/s390x/os/Packages/j/jna-4.2.2-1.fc25.s390x.rpm
 apt-get install rpm2cpio
 rpm2cpio jna-4.2.2-1.fc25.s390x.rpm | cpio -i --make-directories
@@ -160,29 +26,25 @@ cp usr/lib64/jna/libjnidispatch.so /usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s39
 cp usr/share/java/jna.jar /usr/share/java
 ```
 
-Get Maven
+Install Maven
 ```
 apt-get install maven
 ```
 
-Get Karaf
+Building Karaf
 ```
 cd /<source_root>/
 wget http://apache.forsale.plus/karaf/3.0.8/apache-karaf-3.0.8-src.tar.gz
 tar zxcf apache-karaf-3.0.8-src.tar.gz
 cd apache-karaf-3.0.8/src
 mvn
-```
-
-After building Karaf,
-```
 cd /<source_root>/
 mkdir karaf-3.0.8
 cp -r apache-karaf-3.0.8/assemblies/features/framework/src/main/resources/resources/* karaf-3.0.8
 rsync -a apache-karaf-3.0.8/assemblies/features/framework/src/main/filtered-resources/resources/* karaf-3.0.8
 ```
 
-Make changes to karaf
+Make changes to the configuration of Karaf
 ```
 cd karaf-3.0.8
 vim etc/org.apache.karaf.features.cfg
@@ -193,19 +55,15 @@ Locate the `featuresRepositories` and append the following line (will need a com
 mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 ```
 
-Build ONOS
+### Step 2: Build ONOS
 ```
 cd /<source_root>/
 git clone https://gerrit.onosproject.org/onos
 cd onos
 ```
 
-Make changes
+Make changes to `./tools/dev/bash_profile`
 ```diff
-diff --git a/tools/dev/bash_profile b/tools/dev/bash_profile
-index 3994f3e..e89939f 100644
---- a/tools/dev/bash_profile
-+++ b/tools/dev/bash_profile
 @@ -11,15 +11,16 @@ if [ -z "${JAVA_HOME}" ]; then
          export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
      elif [ -d /usr/lib/jvm/java-8-oracle ]; then
@@ -238,11 +96,10 @@ export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
          export ONOS_WEB_USER=${ONOS_WEB_USER:-onos}
          export ONOS_WEB_PASS=${ONOS_WEB_PASS:-rocks}
          export ONOS_CELL=$1
+```
 
-diff --git a/protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java b/protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java
-index 07f7c98..d67707c 100644
---- a/protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java
-+++ b/protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java
+Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
+```diff
 @@ -116,9 +116,9 @@ public class NetconfSessionImpl implements NetconfSession {
              int connectTimeout = NetconfControllerImpl.netconfConnectTimeout;
 
@@ -250,11 +107,10 @@ index 07f7c98..d67707c 100644
 -                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
 +                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
              } catch (IOException e) {
+```
 
-diff --git a/protocols/bmv2/pom.xml b/protocols/bmv2/pom.xml
-index a6ab1c1..16905db 100644
---- a/protocols/bmv2/pom.xml
-+++ b/protocols/bmv2/pom.xml
+Make changes to `./protocols/bmv2/pom.xml`
+```diff
 @@ -29,12 +29,10 @@
 
      <modules>
@@ -268,19 +124,16 @@ index a6ab1c1..16905db 100644
      <description>BMv2 protocol subsystem</description>
 ```
 
-Build the pre-compiled protoc artifacts of Protobuf for s390x,
+Build the pre-compiled Protoc artifact of Protobuf for s390x,
 ```
 cd /<source_root>/
 git clone https://github.com/google/protobuf.git
 cd protobuf
 git checkout v3.0.0
 ```
+
 Make changes to `autogen.sh`
 ```diff
-diff --git a/autogen.sh b/autogen.sh
-index 5b4c29f..38b5d09 100755
---- a/autogen.sh
-+++ b/autogen.sh
 @@ -31,7 +31,8 @@ fi
 # directory is set up as an SVN external.
 if test ! -e gmock; then
@@ -292,8 +145,9 @@ if test ! -e gmock; then
    rm gmock-1.7.0.zip
    mv gmock-1.7.0 gmock
 ```
-Apply s390x patch file as following:
-```
+
+Prepare s390x patch file, i.e., `s390x.patch`, as following:
+```diff
 Description: Add support for s390x architecture.
 Based on port of Google V8 JavaScript engine to z Systems
 Origin: https://github.com/ibmruntimes/v8z
@@ -487,24 +341,18 @@ Origin: https://github.com/ibmruntimes/v8z
    google/protobuf/stubs/atomicops_internals_tsan.h              \
    google/protobuf/stubs/atomicops_internals_x86_gcc.h           \
 ```
-Copy the patch file to `/<source_root>/protobug/`,
-Then
+
+Then,
 ```
-git appy s390x.patch
+cp ./s390x/patch /<source_root>/protobuf
+git apply s390x.patch
 ./autogen.sh
 ./configure
 make
 ```
-Then
-```
-cd protoc-artifacts
-```
-Make following changes
+
+Then make the following changes to `./protoc-artifacts/build-protoc.sh`
 ```diff
-diff --git a/protoc-artifacts/build-protoc.sh b/protoc-artifacts/build-protoc.sh
-index 328d673..66ae157 100755
---- a/protoc-artifacts/build-protoc.sh
-+++ b/protoc-artifacts/build-protoc.sh
 @@ -73,6 +73,8 @@ checkArch ()
          assertEq $format "elf32-i386" $LINENO
        elif [[ "$ARCH" == x86_64 ]]; then
@@ -533,6 +381,7 @@ index 328d673..66ae157 100755
        fail "Unsupported arch: $ARCH"
      fi
 ```
+
 Then
 ```
 ./build-protoc.sh linux s390x protoc
@@ -547,12 +396,9 @@ git clone https://github.com/grpc/grpc-java.git
 cd grpc-java
 git checkout v1.0.0
 ```
-Make changes to
+
+Make changes to `./compiler/build.gradle`
 ```diff
-diff --git a/compiler/build.gradle b/compiler/build.gradle
-index 7e116d4..603601a 100644
---- a/compiler/build.gradle
-+++ b/compiler/build.gradle
 @@ -47,6 +47,7 @@ model {
        }
      }
@@ -578,10 +424,10 @@ index 7e116d4..603601a 100644
        }
        baseName "$protocPluginBaseName"
      }
-diff --git a/compiler/check-artifact.sh b/compiler/check-artifact.sh
-index a915e2a..1192cfa 100755
---- a/compiler/check-artifact.sh
-+++ b/compiler/check-artifact.sh
+```
+
+Make changes to `./compiler/check-artifact.sh`
+```diff
 @@ -59,6 +59,8 @@ checkArch ()
          assertEq $format "elf32-i386" $LINENO
        elif [[ "$ARCH" == x86_64 ]]; then
@@ -601,6 +447,7 @@ index a915e2a..1192cfa 100755
    elif [[ "$OS" == osx ]]; then
      dump_cmd='otool -L '"$1"' | fgrep dylib'
 ```
+
 Then
 ```
 cd compiler
@@ -608,15 +455,10 @@ cd compiler
 mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dversion=1.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=build/exe/java_plugin/protoc-gen-grpc-java
 ```
 
-Then
+Then build ONOS
 ```
+cd /<source_root>/onos
 export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
 ulimit -c unlimited
 mvn clean install
-```
-
-if there is an error, to resume
-```
-mvn -e org.apache.maven.plugins:maven-surefire-plugin:2.19.1:test -rf :onos-netconf-ctl
-mvn -rf :onos-netconf-ctl clean install
 ```
