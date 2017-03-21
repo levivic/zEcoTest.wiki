@@ -146,7 +146,7 @@ if test ! -e gmock; then
    mv gmock-1.7.0 gmock
 ```
 
-Prepare s390x patch file, i.e., `s390x.patch`, as following:
+Prepare s390x patch file, i.e., `/<source_root>/protobuf/s390x.patch`, as following:
 ```diff
 Description: Add support for s390x architecture.
 Based on port of Google V8 JavaScript engine to z Systems
@@ -344,7 +344,6 @@ Origin: https://github.com/ibmruntimes/v8z
 
 Then,
 ```
-cp ./s390x/patch /<source_root>/protobuf
 git apply s390x.patch
 ./autogen.sh
 ./configure
