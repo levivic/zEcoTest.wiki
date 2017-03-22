@@ -454,6 +454,20 @@ cd compiler
 mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dversion=1.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=build/exe/java_plugin/protoc-gen-grpc-java
 ```
 
+Build thrift compiler
+```
+cd /<source_root>/
+git clone https://github.com/apache/thrift.git
+cd thrift
+git checkout 0.9.3
+apt-get install automake bison flex g++ git libboost1.61-all-dev libevent-dev libssl-dev libtool make pkg-config
+./bootstrap
+./configure
+make
+mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
+cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
+```
+
 Then build ONOS
 ```
 cd /<source_root>/onos
