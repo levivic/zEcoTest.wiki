@@ -63,7 +63,7 @@ cd onos
 
 Make changes to `./tools/dev/bash_profile`
 ```diff
-@@ -11,15 +11,16 @@ if [ -z "${JAVA_HOME}" ]; then
+@@ -11,15 +11,15 @@ if [ -z "${JAVA_HOME}" ]; then
          export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
      elif [ -d /usr/lib/jvm/java-8-oracle ]; then
          export JAVA_HOME="/usr/lib/jvm/java-8-oracle"
@@ -72,19 +72,18 @@ Make changes to `./tools/dev/bash_profile`
 +    elif [ -d /usr/lib/jvm/java-8-openjdk-s390x ]; then
 +        export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-s390x"
      fi
-fi
+ fi
 
--export MAVEN=${MAVEN:-˜/Applications/apache-maven-3.3.9}
+-export MAVEN=${MAVEN:-~/Applications/apache-maven-3.3.9}
 +export MAVEN=${MAVEN:-/usr/share/maven}
 
-export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
--export KARAF_ROOT=${KARAF_ROOT:-˜/Applications/apache-karaf-$KARAF_VERSION}
-+#export KARAF_ROOT=${KARAF_ROOT:-˜/Applications/apache-karaf-$KARAF_VERSION}
-+export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/karfa-3.0.8
-export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
+ export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
+-export KARAF_ROOT=${KARAF_ROOT:-~/Applications/apache-karaf-$KARAF_VERSION}
++export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8
+ export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
 
-# Setup a path
-@@ -216,8 +217,8 @@ function cell {
+ # Setup a path
+@@ -216,8 +216,8 @@ function cell {
      *)
          [ ! -f $ONOS_ROOT/tools/test/cells/$1 ] && echo "No such cell: $1" >&2 && return 1
          clearCell
