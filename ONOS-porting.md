@@ -34,19 +34,18 @@ apt-get install maven
 Building Karaf
 ```
 cd /<source_root>/
-wget http://apache.forsale.plus/karaf/3.0.8/apache-karaf-3.0.8-src.tar.gz
-tar zxcf apache-karaf-3.0.8-src.tar.gz
-cd apache-karaf-3.0.8/src
-mvn
-cd /<source_root>/
-mkdir karaf-3.0.8
-cp -r apache-karaf-3.0.8/assemblies/features/framework/src/main/resources/resources/* karaf-3.0.8
-rsync -a apache-karaf-3.0.8/assemblies/features/framework/src/main/filtered-resources/resources/* karaf-3.0.8
+git clone https://github.com/apache/karaf.git
+cd karaf
+git checkout karaf-3.0.8
+mvn clean install -DskipTests
+cd ..
+cp karaf/assemblies/apache-karaf/target/apache-karaf-3.0.8.tar.gz .
+tar xzvf apache-karaf-3.0.8.tar.gz
 ```
 
 Make changes to the configuration of Karaf
 ```
-cd karaf-3.0.8
+cd apache-,karaf-3.0.8
 vim etc/org.apache.karaf.features.cfg
 ```
 
