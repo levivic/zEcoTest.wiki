@@ -139,9 +139,9 @@ Origin: https://github.com/ibmruntimes/v8z
 --- a/src/google/protobuf/stubs/platform_macros.h
 +++ b/src/google/protobuf/stubs/platform_macros.h
 @@ -76,6 +76,13 @@
-#elif defined(__PPC__)
-#define GOOGLE_PROTOBUF_ARCH_PPC 1
-#define GOOGLE_PROTOBUF_ARCH_32_BIT 1
+ #elif defined(__PPC__)
+ #define GOOGLE_PROTOBUF_ARCH_PPC 1
+ #define GOOGLE_PROTOBUF_ARCH_32_BIT 1
 +#elif defined(__s390__) || defined(__s390x__)
 +#define GOOGLE_PROTOBUF_ARCH_S390 1
 +#if defined(__s390x__)
@@ -149,20 +149,20 @@ Origin: https://github.com/ibmruntimes/v8z
 +#else
 +#define GOOGLE_PROTOBUF_ARCH_32_BIT 1
 +#endif
-#elif defined(__GNUC__)
-# if (((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7)) || (__GNUC__ > 4))
-// We fallback to the generic Clang/GCC >= 4.7 implementation in atomicops.h
+ #elif defined(__GNUC__)
+ # if (((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7)) || (__GNUC__ > 4))
+ // We fallback to the generic Clang/GCC >= 4.7 implementation in atomicops.h
 --- a/src/google/protobuf/stubs/atomicops.h
 +++ b/src/google/protobuf/stubs/atomicops.h
 @@ -216,6 +216,8 @@ Atomic64 Release_Load(volatile const Ato
-#include <google/protobuf/stubs/atomicops_internals_pnacl.h>
-#elif defined(GOOGLE_PROTOBUF_ARCH_PPC)
-#include <google/protobuf/stubs/atomicops_internals_ppc_gcc.h>
+ #include <google/protobuf/stubs/atomicops_internals_pnacl.h>
+ #elif defined(GOOGLE_PROTOBUF_ARCH_PPC)
+ #include <google/protobuf/stubs/atomicops_internals_ppc_gcc.h>
 +#elif defined(GOOGLE_PROTOBUF_ARCH_S390)
 +#include <google/protobuf/stubs/atomicops_internals_s390_gcc.h>
-#elif (((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7)) || (__GNUC__ > 4))
-#include <google/protobuf/stubs/atomicops_internals_generic_gcc.h>
-#elif defined(__clang__)
+ #elif (((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7)) || (__GNUC__ > 4))
+ #include <google/protobuf/stubs/atomicops_internals_generic_gcc.h>
+ #elif defined(__clang__)
 --- /dev/null
 +++ b/src/google/protobuf/stubs/atomicops_internals_s390_gcc.h
 @@ -0,0 +1,148 @@
