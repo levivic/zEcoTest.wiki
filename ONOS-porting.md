@@ -367,6 +367,7 @@ Then make the following changes to `./protoc-artifacts/build-protoc.sh`
 
 Then
 ```
+cd protoc-artifacts
 ./build-protoc.sh linux s390x protoc
 cd target
 mvn install:install-file -DgroupId=com.google.protobuf -DartifactId=protoc -Dversion=3.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=./protoc.exe
