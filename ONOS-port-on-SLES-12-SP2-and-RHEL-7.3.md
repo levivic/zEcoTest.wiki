@@ -12,8 +12,8 @@
 
 ### Step 1: Install the dependencies
 
-#### Install Maven, following https://github.com/linux-on-ibm-z/docs/wiki/Building-Maven
-replace ibm-java with openjdk 8
+#### Install Maven
+Following https://github.com/linux-on-ibm-z/docs/wiki/Building-Maven, note that you should replace ibm-java with openjdk 8
 
 #### Install Karaf
 ```
@@ -38,59 +38,7 @@ Locate the `featuresRepositories` and append the following line (will need a com
 mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 ```
 
-#### Building ONOS
-```
-cd /<source_root>/
-git clone https://gerrit.onosproject.org/onos
-cd onos
-git checkout 1.9.0
-```
-
-Make changes to `./tools/dev/bash_profile`, Note make change to the java home for RHEL7
-```diff
-@@ -13,13 +13,15 @@ if [ -z "${JAVA_HOME}" ]; then
-         export JAVA_HOME="/usr/lib/jvm/java-8-oracle"
-     elif [ -d /usr/lib/jvm/java-8-openjdk-amd64 ]; then
-         export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-amd64"
-+    elif [ -d /usr/lib64/jvm/java ]; then
-+        export JAVA_HOME="/usr/lib64/jvm/java" ---------------------------------------------------sles
-     fi
-fi
-
--export MAVEN=${MAVEN:-˜/Applications/apache-maven-3.3.9}
-+export MAVEN=${MAVEN:-/<source_root>/maven}
-
-export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
--export KARAF_ROOT=${KARAF_ROOT:-˜/Applications/apache-karaf-$KARAF_VERSION}
-+export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8}
-export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
-
-# Setup a path
-@@ -216,8 +218,8 @@ function cell {
-     *)
-         [ ! -f $ONOS_ROOT/tools/test/cells/$1 ] && echo "No such cell: $1" >&2 && return 1
-         clearCell
--        export ONOS_USER=${ONOS_USER:-sdn}
--        export ONOS_GROUP=${ONOS_GROUP:-sdn}
-+        export ONOS_USER=${ONOS_USER:-root}
-+        export ONOS_GROUP=${ONOS_GROUP:-root}
-         export ONOS_WEB_USER=${ONOS_WEB_USER:-onos}
-         export ONOS_WEB_PASS=${ONOS_WEB_PASS:-rocks}
-         export ONOS_CELL=$1
-```
-
-Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
-```diff
-@@ -116,9 +116,9 @@ public class NetconfSessionImpl implements NetconfSession {
-             int connectTimeout = NetconfControllerImpl.netconfConnectTimeout;
-
-             try {
--                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
-+                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
-             } catch (IOException e) {
-```
-
-Build the pre-compiled Protoc artifact of Protobuf for s390x,
+#### Build Pre-compiled Protoc artifact of Protobuf
 ```
 cd /<source_root>/
 git clone https://github.com/google/protobuf.git
@@ -356,3 +304,137 @@ cd protoc-artifacts
 cd target
 mvn install:install-file -DgroupId=com.google.protobuf -DartifactId=protoc -Dversion=3.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=./protoc.exe
 ```
+
+#### Prepare `protoc-gen-grpc-java`
+```
+cd /<source_root>/
+git clone https://github.com/grpc/grpc-java.git
+cd grpc-java
+git checkout v1.0.0
+```
+
+Make changes to `./compiler/build.gradle`
+```diff
+@@ -47,6 +47,7 @@ model {
+       }
+     }
+     gcc(Gcc) {
++      target("unknown")
+     }
+     clang(Clang) {
+     }
+@@ -59,6 +60,7 @@ model {
+     x86_64 {
+       architecture "x86_64"
+     }
++    unknown {}
+   }
+
+   components {
+@@ -67,6 +69,8 @@ model {
+         // If arch is not within the defined platforms, we do not specify the
+         // targetPlatform so that Gradle will choose what is appropriate.
+         targetPlatform arch
++      } else{
++        targetPlatform "unknown"
+       }
+       baseName "$protocPluginBaseName"
+     }
+```
+
+Make changes to `./compiler/check-artifact.sh`
+```diff
+@@ -59,6 +59,8 @@ checkArch ()
+         assertEq $format "elf32-i386" $LINENO
+       elif [[ "$ARCH" == x86_64 ]]; then
+         assertEq $format "elf64-x86-64" $LINENO
++      elif [[ "$ARCH" == s390x ]]; then
++        assertEq $format "elf64-s390" $LINENO
+       else
+         fail "Unsupported arch: $ARCH"
+       fi
+@@ -103,6 +105,8 @@ checkDependencies ()
+       white_list="linux-gate\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld-linux\.so\.2"
+     elif [[ "$ARCH" == x86_64 ]]; then
+       white_list="linux-vdso\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld-linux-x86-64\.so\.2"
++    elif [[ "$ARCH" == s390x ]]; then
++      white_list="linux-vdso64\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld64\.so\.1\|libz\.so\.1" -----------------------sles
+     fi
+   elif [[ "$OS" == osx ]]; then
+     dump_cmd='otool -L '"$1"' | fgrep dylib'
+```
+
+Then
+```
+cd compiler
+../gradlew java_pluginExecutable
+mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dversion=1.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=build/exe/java_plugin/protoc-gen-grpc-java
+```
+
+#### Build thrift compiler
+```
+cd /<source_root>/
+git clone https://github.com/apache/thrift.git
+cd thrift
+git checkout 0.9.3
+zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel libtool make pkg-config ----------------------------sles
+./bootstrap
+./configure
+make
+mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
+cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
+```
+
+
+### Step 2: Building ONOS
+```
+cd /<source_root>/
+git clone https://gerrit.onosproject.org/onos
+cd onos
+git checkout 1.9.0
+```
+
+Make changes to `./tools/dev/bash_profile`, Note make change to the java home for RHEL7
+```diff
+@@ -13,13 +13,15 @@ if [ -z "${JAVA_HOME}" ]; then
+         export JAVA_HOME="/usr/lib/jvm/java-8-oracle"
+     elif [ -d /usr/lib/jvm/java-8-openjdk-amd64 ]; then
+         export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-amd64"
++    elif [ -d /usr/lib64/jvm/java ]; then
++        export JAVA_HOME="/usr/lib64/jvm/java" ---------------------------------------------------sles
+     fi
+fi
+
+-export MAVEN=${MAVEN:-˜/Applications/apache-maven-3.3.9}
++export MAVEN=${MAVEN:-/<source_root>/maven}
+
+export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
+-export KARAF_ROOT=${KARAF_ROOT:-˜/Applications/apache-karaf-$KARAF_VERSION}
++export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8}
+export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
+
+# Setup a path
+@@ -216,8 +218,8 @@ function cell {
+     *)
+         [ ! -f $ONOS_ROOT/tools/test/cells/$1 ] && echo "No such cell: $1" >&2 && return 1
+         clearCell
+-        export ONOS_USER=${ONOS_USER:-sdn}
+-        export ONOS_GROUP=${ONOS_GROUP:-sdn}
++        export ONOS_USER=${ONOS_USER:-root}
++        export ONOS_GROUP=${ONOS_GROUP:-root}
+         export ONOS_WEB_USER=${ONOS_WEB_USER:-onos}
+         export ONOS_WEB_PASS=${ONOS_WEB_PASS:-rocks}
+         export ONOS_CELL=$1
+```
+
+Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
+```diff
+@@ -116,9 +116,9 @@ public class NetconfSessionImpl implements NetconfSession {
+             int connectTimeout = NetconfControllerImpl.netconfConnectTimeout;
+
+             try {
+-                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
++                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
+             } catch (IOException e) {
+```
+
