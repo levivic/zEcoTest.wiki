@@ -332,6 +332,8 @@ git apply s390x.patch
 ./autogen.sh
 ./configure
 make
+make install
+ldconfig
 ```
 
 Then make the following changes to `./protoc-artifacts/build-protoc.sh`
