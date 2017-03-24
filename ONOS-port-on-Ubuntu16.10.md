@@ -455,7 +455,7 @@ mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
 cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
 ```
 
-Then build ONOS
+### Step 2: Build ONOS
 ```
 cd /<source_root>/onos
 export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
