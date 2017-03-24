@@ -59,6 +59,7 @@ mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 cd /<source_root>/
 git clone https://gerrit.onosproject.org/onos
 cd onos
+git checkout 1.9.0
 ```
 
 Make changes to `./tools/dev/bash_profile`
@@ -105,21 +106,6 @@ Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/c
 -                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
 +                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
              } catch (IOException e) {
-```
-
-Make changes to `./protocols/bmv2/pom.xml`
-```diff
-@@ -29,12 +29,10 @@
-
-     <modules>
-         <module>api</module>
--        <module>ctl</module>
--        <module>thrift-api</module>
-     </modules>
-
-     <packaging>pom</packaging>
-
-     <description>BMv2 protocol subsystem</description>
 ```
 
 Build the pre-compiled Protoc artifact of Protobuf for s390x,
