@@ -1,7 +1,7 @@
 <!---PACKAGE:ONOS--->
 <!---DISTRO:Ubuntu 16.10--->
 
-# Building ONOS 1.9.0
+# Building ONOS 1.9.0 on Ubuntu 16.10
 
 [ONOS](http://onosproject.org/) (Open Network Operating System) is a software defined networking (SDN) OS for service providers that has scalability, high availability, high performance and abstractions to make it easy to create apps and services. The instructions provided below specify the steps to build ONOS 1.9.0 on IBM z Systems for Ubuntu 16.10:
 
