@@ -383,6 +383,11 @@ zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel l
 make
 ```
 
+#### Install Javafx
+```
+zypper install mercurial
+```
+
 
 ### Step 2: Building ONOS
 ```
