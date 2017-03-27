@@ -381,8 +381,6 @@ zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel l
 ./bootstrap
 ./configure
 make
-mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
-cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
 ```
 
 
@@ -438,3 +436,12 @@ Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/c
              } catch (IOException e) {
 ```
 
+Then build ONOS
+```
+mvn clean
+mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
+cp /<source_root>/thrift/compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
+export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
+ulimit -c unlimited
+mvn install
+```
