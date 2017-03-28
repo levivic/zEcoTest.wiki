@@ -21,6 +21,7 @@ cd /<source_root>/
 git clone https://github.com/apache/karaf.git
 cd karaf
 git checkout karaf-3.0.8
+export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
 mvn clean install -DskipTests
 cd ..
 cp karaf/assemblies/apache-karaf/target/apache-karaf-3.0.8.tar.gz .
