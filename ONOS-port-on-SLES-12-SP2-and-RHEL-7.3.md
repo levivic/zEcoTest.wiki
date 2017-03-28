@@ -383,6 +383,23 @@ zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel l
 make
 ```
 
+#### Install Openjfx
+Copy Javafx the following libraries from Unbuntu 
+```
+/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x/libjfxwebkit.so
+/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x/libjfxmedia.so
+/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/ext/jfxrt.jar
+/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/jfxswt.jar
+```
+
+to SLES
+```
+/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/s390x/libjfxwebkit.so
+/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/s390x/libjfxmedia.so
+/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/ext/jfxrt.jar
+/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/jfxswt.jar
+```
+
 #### Install Javafx
 ```
 zypper install mercurial
