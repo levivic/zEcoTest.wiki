@@ -467,4 +467,5 @@ cp /<source_root>/thrift/compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/
 export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
 ulimit -c unlimited
 mvn install
+export PATH=$PATH:/<source_root>/onos/tools/test/bin
 ```
