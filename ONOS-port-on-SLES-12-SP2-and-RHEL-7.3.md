@@ -257,6 +257,12 @@ Origin: https://github.com/ibmruntimes/v8z
    google/protobuf/stubs/atomicops_internals_x86_gcc.h           \
 ```
 
+For Red Hat, you need first to 
+```
+yum install libstdc++-static
+```
+and note that this from the `rhel-s390x-server-7-optional` repo on RHEL, so you need to get it configured first.
+
 Then,
 ```
 git apply s390x.patch
@@ -283,7 +289,7 @@ Then make the following changes to `./protoc-artifacts/build-protoc.sh`
      elif [[ "$ARCH" == x86_64 ]]; then
        white_list="linux-vdso\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld-linux-x86-64\.so\.2"
 +    elif [[ "$ARCH" == s390x ]]; then
-+      white_list="linux-vdso64\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld64\.so\.1\|libz\.so\.1" ----------------------------------------------------sles
++      white_list="linux-vdso64\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld64\.so\.1\|libz\.so\.1"
      fi
    elif [[ "$OS" == osx ]]; then
      dump_cmd='otool -L '"$1"' | fgrep dylib'
@@ -379,6 +385,7 @@ git clone https://github.com/apache/thrift.git
 cd thrift
 git checkout 0.9.3
 zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel libtool make pkg-config ----------------------------sles
+yum install automake bison flex gcc-c++ git libevent-devel openssl libtool make pkgconfig  ----------------------rhel
 ./bootstrap
 ./configure
 make
