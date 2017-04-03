@@ -12,6 +12,9 @@
 
 ### Step 1: Install the dependencies
 
+#### Install Java
+openjdk-1.8.0, openjdk-1.8.0-devel
+
 #### Install Maven
 Following https://github.com/linux-on-ibm-z/docs/wiki/Building-Maven, note that you should replace ibm-java with openjdk 8
 
