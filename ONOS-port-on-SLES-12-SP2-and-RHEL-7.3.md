@@ -441,12 +441,16 @@ and for RHEL
 ```
 yum install libX11 libX11-devel libXt libXt-devel ant-junit
 ```
+
+Then
+```
 cd /<source_root>
 git clone https://github.com/java-native-access/jna.git
 cd jna
 git checkout 4.2.2
 ```
-make changes to following files:
+
+And make changes to following files:
 ```diff
 diff --git a/build.xml b/build.xml
 index c74927b..7cef6f9 100644
