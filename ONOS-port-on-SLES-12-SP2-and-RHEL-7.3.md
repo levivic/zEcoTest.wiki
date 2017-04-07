@@ -13,8 +13,13 @@
 ### Step 1: Install the dependencies
 
 #### Install Java
+For SLES
 ```
 zypper install openjdk-1.8.0, openjdk-1.8.0-devel
+```
+For RHEL
+```
+yum install java-1.8.0-openjdk java-1.8.0-openjdk-devel
 ```
 
 #### Install Maven
