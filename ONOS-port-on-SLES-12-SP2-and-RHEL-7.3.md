@@ -431,10 +431,16 @@ For Ubuntu
 ```
 apt-get install libjna-java
 ```
+then JNA is installed.
 
-For SLES
+For SLES and RHEL, you have to build JNA from source. To install some prerequisites, for SLES
 ```
 zypper install libX11-6 libX11-devel libXt6 libXt-devel ant-junit
+```
+and for RHEL
+```
+yum install libX11 libX11-devel libXt libXt-devel ant-junit
+```
 cd /<source_root>
 git clone https://github.com/java-native-access/jna.git
 cd jna
