@@ -13,7 +13,9 @@
 ### Step 1: Install the dependencies
 
 #### Install Java
-openjdk-1.8.0, openjdk-1.8.0-devel
+```
+zypper install openjdk-1.8.0, openjdk-1.8.0-devel
+```
 
 #### Install Maven
 Following https://github.com/linux-on-ibm-z/docs/wiki/Building-Maven, note that you should replace ibm-java with openjdk 8
@@ -315,7 +317,7 @@ cd target
 mvn install:install-file -DgroupId=com.google.protobuf -DartifactId=protoc -Dversion=3.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=./protoc.exe
 ```
 
-#### Prepare `protoc-gen-grpc-java`
+#### Build `protoc-gen-grpc-java`
 ```
 cd /<source_root>/
 git clone https://github.com/grpc/grpc-java.git
@@ -381,7 +383,7 @@ cd compiler
 mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dversion=1.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=build/exe/java_plugin/protoc-gen-grpc-java
 ```
 
-#### Build thrift compiler
+#### Build Thrift compiler
 ```
 cd /<source_root>/
 git clone https://github.com/apache/thrift.git
@@ -566,19 +568,6 @@ export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
 -export KARAF_ROOT=${KARAF_ROOT:-˜/Applications/apache-karaf-$KARAF_VERSION}
 +export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8}
 export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
-
-# Setup a path
-@@ -216,8 +218,8 @@ function cell {
-     *)
-         [ ! -f $ONOS_ROOT/tools/test/cells/$1 ] && echo "No such cell: $1" >&2 && return 1
-         clearCell
--        export ONOS_USER=${ONOS_USER:-sdn}
--        export ONOS_GROUP=${ONOS_GROUP:-sdn}
-+        export ONOS_USER=${ONOS_USER:-root}
-+        export ONOS_GROUP=${ONOS_GROUP:-root}
-         export ONOS_WEB_USER=${ONOS_WEB_USER:-onos}
-         export ONOS_WEB_PASS=${ONOS_WEB_PASS:-rocks}
-         export ONOS_CELL=$1
 ```
 
 Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
