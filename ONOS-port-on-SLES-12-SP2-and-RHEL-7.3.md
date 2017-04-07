@@ -375,7 +375,7 @@ Make changes to `./compiler/check-artifact.sh`
      elif [[ "$ARCH" == x86_64 ]]; then
        white_list="linux-vdso\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld-linux-x86-64\.so\.2"
 +    elif [[ "$ARCH" == s390x ]]; then
-+      white_list="linux-vdso64\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld64\.so\.1\|libz\.so\.1" -----------------------sles
++      white_list="linux-vdso64\.so\.1\|libpthread\.so\.0\|libm\.so\.6\|libc\.so\.6\|ld64\.so\.1\|libz\.so\.1"
      fi
    elif [[ "$OS" == osx ]]; then
      dump_cmd='otool -L '"$1"' | fgrep dylib'
@@ -389,13 +389,21 @@ mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dv
 ```
 
 #### Build Thrift compiler
+Install some prerequisites, for SLES
+```
+zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel libtool make pkg-config
+```
+and for RHEL
+```
+yum install automake bison flex gcc-c++ git libevent-devel openssl libtool make pkgconfig
+```
+
+Then
 ```
 cd /<source_root>/
 git clone https://github.com/apache/thrift.git
 cd thrift
 git checkout 0.9.3
-zypper install automake bison flex gcc-c++ git libevent-devel libopenssl-devel libtool make pkg-config ----------------------------sles
-yum install automake bison flex gcc-c++ git libevent-devel openssl libtool make pkgconfig  ----------------------rhel
 ./bootstrap
 ./configure
 make
@@ -580,7 +588,9 @@ Make changes to `./tools/dev/bash_profile`, Note make change to the java home fo
      elif [ -d /usr/lib/jvm/java-8-openjdk-amd64 ]; then
          export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-amd64"
 +    elif [ -d /usr/lib64/jvm/java ]; then
-+        export JAVA_HOME="/usr/lib64/jvm/java" ---------------------------------------------------sles
++        export JAVA_HOME="/usr/lib64/jvm/java"
++    elif [ -d /usr/lib/jvm/java ]; then
++        export JAVA_HOME="/usr/lib/jvm/java"
      fi
 fi
 
