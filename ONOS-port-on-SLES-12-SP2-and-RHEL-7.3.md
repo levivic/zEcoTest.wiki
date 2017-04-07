@@ -411,11 +411,16 @@ to SLES
 /usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/jfxswt.jar
 ```
 
-#### Install Javafx
+#### Install JNA
+For Ubuntu
 ```
-zypper install mercurial
+apt-get install libjna
 ```
 
+For SLES
+```
+zypper install libX11-6 libX11-devel
+```
 
 ### Step 2: Building ONOS
 ```
