@@ -396,7 +396,7 @@ yum install automake bison flex gcc-c++ git libevent-devel openssl libtool make 
 make
 ```
 
-#### Install Openjfx
+#### Install Openjfx (This is a hack for now on SLES and RHEL)
 Copy Javafx the following libraries from Unbuntu 
 ```
 /usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x/libjfxwebkit.so
