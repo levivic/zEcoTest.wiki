@@ -412,10 +412,18 @@ Copy Javafx the following libraries from Unbuntu
 
 to SLES
 ```
-/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/s390x/libjfxwebkit.so
-/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/s390x/libjfxmedia.so
-/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/ext/jfxrt.jar
-/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/jre/lib/jfxswt.jar
+/usr/lib64/jvm/java/jre/lib/s390x/libjfxwebkit.so
+/usr/lib64/jvm/java/jre/lib/s390x/libjfxmedia.so
+/usr/lib64/jvm/java/jre/lib/ext/jfxrt.jar
+/usr/lib64/jvm/java/jre/lib/jfxswt.jar
+```
+
+to RHEL
+```
+/usr/lib/jvm/java/jre/lib/s390x/libjfxwebkit.so
+/usr/lib/jvm/java/jre/lib/s390x/libjfxmedia.so
+/usr/lib/jvm/java/jre/lib/ext/jfxrt.jar
+/usr/lib/jvm/java/jre/lib/jfxswt.jar
 ```
 
 #### Install JNA
