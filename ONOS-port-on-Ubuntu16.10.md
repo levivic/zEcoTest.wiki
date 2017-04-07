@@ -12,26 +12,18 @@
 
 ### Step 1: Install the dependencies
 
+#### Install some basic dependencies
 ```
 apt-get update
-apt-get install wget rpm2cpio openjdk-8-jdk git openjfx
+apt-get install wget openjdk-8-jdk git openjfx libjna-java
 ```
 
-You need to install Java Native Access (JNA) libraries:
-```
-wget ftp://rpmfind.net/linux/fedora-secondary/releases/25/Everything/s390x/os/Packages/j/jna-4.2.2-1.fc25.s390x.rpm
-apt-get install rpm2cpio
-rpm2cpio jna-4.2.2-1.fc25.s390x.rpm | cpio -i --make-directories
-cp usr/lib64/jna/libjnidispatch.so /usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x
-cp usr/share/java/jna.jar /usr/share/java
-```
-
-Install Maven
+#### Install Maven
 ```
 apt-get install maven
 ```
 
-Building Karaf
+#### Install Karaf
 ```
 cd /<source_root>/
 git clone https://github.com/apache/karaf.git
@@ -54,61 +46,7 @@ Locate the `featuresRepositories` and append the following line (will need a com
 mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 ```
 
-### Step 2: Build ONOS
-```
-cd /<source_root>/
-git clone https://gerrit.onosproject.org/onos
-cd onos
-git checkout 1.9.0
-```
-
-Make changes to `./tools/dev/bash_profile`
-```diff
-@@ -11,15 +11,15 @@ if [ -z "${JAVA_HOME}" ]; then
-         export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
-     elif [ -d /usr/lib/jvm/java-8-oracle ]; then
-         export JAVA_HOME="/usr/lib/jvm/java-8-oracle"
--    elif [ -d /usr/lib/jvm/java-8-openjdk-amd64 ]; then
--        export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-amd64"
-+    elif [ -d /usr/lib/jvm/java-8-openjdk-s390x ]; then
-+        export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-s390x"
-     fi
- fi
-
--export MAVEN=${MAVEN:-~/Applications/apache-maven-3.3.9}
-+export MAVEN=${MAVEN:-/usr/share/maven}
-
- export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
--export KARAF_ROOT=${KARAF_ROOT:-~/Applications/apache-karaf-$KARAF_VERSION}
-+export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8
- export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
-
- # Setup a path
-@@ -216,8 +216,8 @@ function cell {
-     *)
-         [ ! -f $ONOS_ROOT/tools/test/cells/$1 ] && echo "No such cell: $1" >&2 && return 1
-         clearCell
--        export ONOS_USER=${ONOS_USER:-sdn}
--        export ONOS_GROUP=${ONOS_GROUP:-sdn}
-+        export ONOS_USER=${ONOS_USER:-root}
-+        export ONOS_GROUP=${ONOS_GROUP:-root}
-         export ONOS_WEB_USER=${ONOS_WEB_USER:-onos}
-         export ONOS_WEB_PASS=${ONOS_WEB_PASS:-rocks}
-         export ONOS_CELL=$1
-```
-
-Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
-```diff
-@@ -116,9 +116,9 @@ public class NetconfSessionImpl implements NetconfSession {
-             int connectTimeout = NetconfControllerImpl.netconfConnectTimeout;
-
-             try {
--                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
-+                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
-             } catch (IOException e) {
-```
-
-Build the pre-compiled Protoc artifact of Protobuf for s390x,
+#### Build Pre-compiled Protoc artifact of Protobuf
 ```
 cd /<source_root>/
 git clone https://github.com/google/protobuf.git
@@ -375,7 +313,7 @@ cd target
 mvn install:install-file -DgroupId=com.google.protobuf -DartifactId=protoc -Dversion=3.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=./protoc.exe
 ```
 
-Prepare `protoc-gen-grpc-java`
+#### Build `protoc-gen-grpc-java`
 ```
 cd /<source_root>/
 git clone https://github.com/grpc/grpc-java.git
@@ -441,7 +379,7 @@ cd compiler
 mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dversion=1.0.0 -Dclassifier=linux-s390_64 -Dpackaging=exe -Dfile=build/exe/java_plugin/protoc-gen-grpc-java
 ```
 
-Build thrift compiler
+#### Build Thrift compiler
 ```
 cd /<source_root>/
 git clone https://github.com/apache/thrift.git
@@ -457,8 +395,52 @@ cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thri
 
 ### Step 2: Build ONOS
 ```
-cd /<source_root>/onos
+cd /<source_root>/
+git clone https://gerrit.onosproject.org/onos
+cd onos
+git checkout 1.9.0
+```
+
+Make changes to `./tools/dev/bash_profile`
+```diff
+@@ -11,15 +11,15 @@ if [ -z "${JAVA_HOME}" ]; then
+         export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
+     elif [ -d /usr/lib/jvm/java-8-oracle ]; then
+         export JAVA_HOME="/usr/lib/jvm/java-8-oracle"
+-    elif [ -d /usr/lib/jvm/java-8-openjdk-amd64 ]; then
+-        export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-amd64"
++    elif [ -d /usr/lib/jvm/java-8-openjdk-s390x ]; then
++        export JAVA_HOME="/usr/lib/jvm/java-8-openjdk-s390x"
+     fi
+ fi
+
+-export MAVEN=${MAVEN:-~/Applications/apache-maven-3.3.9}
++export MAVEN=${MAVEN:-/usr/share/maven}
+
+ export KARAF_VERSION=${KARAF_VERSION:-3.0.8}
+-export KARAF_ROOT=${KARAF_ROOT:-~/Applications/apache-karaf-$KARAF_VERSION}
++export KARAF_ROOT=${KARAF_ROOT:-/<source_root>/apache-karaf-3.0.8
+ export KARAF_LOG=$KARAF_ROOT/data/log/karaf.log
+```
+
+Make changes to `./protocols/netconf/ctl/src/main/java/org/onosproject/netconf/ctl/NetconfSessionImpl.java`
+```diff
+@@ -116,9 +116,9 @@ public class NetconfSessionImpl implements NetconfSession {
+             int connectTimeout = NetconfControllerImpl.netconfConnectTimeout;
+
+             try {
+-                netconfConnection.connect(null, 1000 * connectTimeout, 1000 * connectTimeout);
++                netconfConnection.connect(null, 10000 * connectTimeout, 10000 * connectTimeout);
+             } catch (IOException e) {
+```
+
+Then build ONOS
+```
+mvn clean
+mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
+cp /<source_root>/thrift/compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
 export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
 ulimit -c unlimited
-mvn clean install
+mvn install
+export PATH=$PATH:/<source_root>/onos/tools/test/bin:/<source_root>/onos/tools/build
 ```
