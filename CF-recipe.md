@@ -170,7 +170,7 @@ make
 This will create the ```cflinuxfs2.tar.gz``` file which will be required by Cloud Foundry in the later steps. Note that if you got unexpected errors during this step, one possible reason could be the memory size is too small.
 
 #### Building Cloud Foundry Buildpacks
-Please use recipe [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-CloudFoundry-Buildpacks) to build Cloud Foundry Buildpacks
+Please use recipe [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Cloud-Foundry-Buildpacks) to build Cloud Foundry Buildpacks
 
 ## Building and Installing Cloud Foundry V2
 
