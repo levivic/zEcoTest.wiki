@@ -317,40 +317,45 @@ When all components are installed, additional changes are required in the follow
      ```
   2. **DEA and Warden**
      - Modify and comment out "memsw" related sections of Ruby filesrb files in dea_next and warden package
-    ```
-/var/vcap/data/packages/dea_next/f637d1bfd4c973fe31478c1fb35069c2c1cccc50/vendor/cache/warden-b72b8c5a532d/warden/spec/container/linux_spec.rb
-/var/vcap/data/packages/dea_next/f637d1bfd4c973fe31478c1fb35069c2c1cccc50/vendor/cache/warden-b72b8c5a532d/warden/lib/warden/container/features/mem_limit.rb
-/var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/lib/warden/container/features/mem_limit.rb
-    ```
-     - Modify /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/setup.sh as follows
-    ```
-#mount -t cgroup -o $subsystem none $cgroup_path/$subsystem
-mount -B /sys/fs/cgroup/$subsystem $cgroup_path/$subsystem
-    ```
-  3. Replace **rootfs_cflinuxfs2** package contents with ```cflinuxfs2.tar.gz``` file created in the _Building Prerequisites_ step
-    ```
-cp /<rootfs build directory>/cflinuxfs2.tar.gz /var/vcap/packages/rootfs_cflinuxfs2/ (where cflinuxfs2.tar.gz is the rooftfs built earlier)
-mkdir /var/vcap/packages/rootfs_cflinuxfs2/rootfs
-tar xvfz /var/vcap/packages/rootfs_cflinuxfs2/cflinuxfs2.tar.gz -C /var/vcap/packages/rootfs_cflinuxfs2/rootfs
-    ```
+
+     ```
+     /var/vcap/data/packages/dea_next/f637d1bfd4c973fe31478c1fb35069c2c1cccc50/vendor/cache/warden-b72b8c5a532d/warden/spec/container/linux_spec.rb
+     /var/vcap/data/packages/dea_next/f637d1bfd4c973fe31478c1fb35069c2c1cccc50/vendor/cache/warden-b72b8c5a532d/warden/lib/warden/container/features/mem_limit.rb
+     /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/lib/warden/container/features/mem_limit.rb
+     ```
+     
+     - Modify `/var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/setup.sh` as follows
+
+     ```
+     #mount -t cgroup -o $subsystem none $cgroup_path/$subsystem
+     mount -B /sys/fs/cgroup/$subsystem $cgroup_path/$subsystem
+     ```
+
+  3. Replace **rootfs_cflinuxfs2** package contents with `cflinuxfs2.tar.gz` file created in the _Building Prerequisites_ step
+    
+     ```
+     cp /<rootfs build directory>/cflinuxfs2.tar.gz /var/vcap/packages/rootfs_cflinuxfs2/ (where cflinuxfs2.tar.gz is the rooftfs built earlier)
+     mkdir /var/vcap/packages/rootfs_cflinuxfs2/rootfs
+     tar xvfz /var/vcap/packages/rootfs_cflinuxfs2/cflinuxfs2.tar.gz -C /var/vcap/packages/rootfs_cflinuxfs2/rootfs
+     ```
 
   4. Modify **Warden** code as follows and recompile it
-       ```
-cd /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/src/wsh/
-vi /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/src/wsh/wshd.c
-//rv = mount_umount_pivoted_root("/mnt");
-make clean
-make
-cp wshd /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/skeleton/bin/
-cp wsh /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/skeleton/bin/
-       ```
+     ```
+     cd /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/src/wsh/
+     vi /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/src/wsh/wshd.c
+     //rv = mount_umount_pivoted_root("/mnt");
+     make clean
+     make
+     cp wshd /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/skeleton/bin/
+     cp wsh /var/vcap/data/packages/warden/45feaaafb1ed6e77fd1ddd067b2577b8d13c03c7/warden/root/linux/skeleton/bin/
+     ```
 
   5. Modify _hm9000_api_server_ctl_ code as follows
-    ```
-vi /var/vcap/jobs/hm9000/bin/hm9000_api_server_ctl
-#hm9000.service.cf.internal
-host consul.service.cf.internal
-    ```
+     ```
+     vi /var/vcap/jobs/hm9000/bin/hm9000_api_server_ctl
+     #hm9000.service.cf.internal
+     host consul.service.cf.internal
+     ```
   
   6. Rebuild [consul](https://github.com/linux-on-ibm-z/docs/wiki/Building-Consul) as per recipe and consul-template as follows
     - Building consul-template is similar to building consul except that you are checking out consul-template project
@@ -358,30 +363,30 @@ host consul.service.cf.internal
     - Once generated, copy consul and consul-template binaries to ```/var/vcap/packages/consul/bin/```
 
   9. Reboot your system
-    ```
-reboot
-    ```
+     ```
+     reboot
+     ```
 
   7. Once system comes back online **Start Cloud Foundry** as follows
-    ```
-mount --make-rprivate /
-cd /<source_root>/cf_nise_installer
-./scripts/start.sh
-    ```
+     ```
+     mount --make-rprivate /
+     cd /<source_root>/cf_nise_installer
+     ./scripts/start.sh
+     ```
 
   8. Upgrade default Buildpacks with Buildpacks generated in prerequisite step - for example
-    ```
-cf update-buildpack nodejs_buildpack -p /<source_root>/buildpacks/nodejs_buildpack-cached-v1.5.18.zip
-    ```
+     ```
+     cf update-buildpack nodejs_buildpack -p /<source_root>/buildpacks/nodejs_buildpack-cached-v1.5.18.zip
+     ```
 
 # Post install steps
 
   - Build and install cf tool
   ```
-export GOPATH=/<source_root>/
-go get github.com/cloudfoundry/cli
-cd $GOPATH/src/github.com/cloudfoundry/cli
-./bin/build
+  export GOPATH=/<source_root>/
+  go get github.com/cloudfoundry/cli
+  cd $GOPATH/src/github.com/cloudfoundry/cli
+  ./bin/build
   ```
   Copy 'cf' tool from ```$GOPATH/src/github.com/cloudfoundry/cli/out``` to a directory of your choosing and put it on the path
 
