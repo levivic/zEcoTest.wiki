@@ -509,6 +509,16 @@ cat >/etc/cni/net.d/10-calico.conf <<EOF
 EOF
 ```
 
+The `calico/kube-policy-controller` implements the Kubernetes NetworkPolicy API by watching the Kubernetes API for Pod, Namespace, and NetworkPolicy events and configuring Calico in response. It runs as a single pod managed by a Deployment. To install the policy controller, download the policy controller manifest:
+```
+wget http://docs.projectcalico.org/v2.1/getting-started/kubernetes/installation/policy-controller.yaml
+```
+
+Modify `<ETCD_ENDPOINTS>` to point to your `etcd` cluster. Then install it using kubectl:
+```
+kubectl create -f policy-controller.yaml
+```
+
 
 
 ### 4. Test `calicoctl` (optional)
