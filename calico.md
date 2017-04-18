@@ -427,8 +427,10 @@ and modify docker file `calico_node/Dockerfile`
 ```
 Start to build `calico/node`:
 
-```shell
-   make calico/node
+```
+shell
+make calico/node
+docker tag calico/node quay.io/calico/node
 ```
 =======lei
 ### 4. Install Calico CNI plugins
@@ -456,7 +458,56 @@ git checkout v0.5.2
 cp bin/loopback /opt/cni/bin
 ```
 
+### 5. Install the Calico network policy controller
+Build `calico/kube-policy-controller` image
+```
+cd /<source_root>/calico/src/github.com/projectcalico/
+git clone https://github.com/projectcalico/k8s-policy.git
+cd k8s-policy
+git checkout v0.5.4
+make docker-image
+docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
+```
 
+
+### 6. Using Calico with Kubernetes
+Run a `etcd` service locally
+```
+export ETCD_UNSUPPORTED_ARCH=s390x
+cd /<source_root>/src/github.com/coreos/etcd
+./bin/etcd &
+```
+
+The Kubernetes master and each Kubernetes node require the `calico/node` container. Each node must also be recorded in the Calico datastore. The `calico/node` container can be run directly through docker, or it can be done using the calicoctl utility.
+```
+mkdir -p /<demo>/
+cd /<demo>/
+cp /<source_root>/calico/src/github.com/projectcalico/calicoctl/dist/calicoctl .
+ETCD_ENDPOINTS=http://<ETCD_IP>:<ETCD_PORT> ./calicoctl node run
+```
+Replace `<ETCD_IP>:<ETCD_PORT>` with your `etcd` configuration. In our case it is `127.0.0.1:2379`.
+
+Prepare a Calico CNI configuration file
+```
+mkdir -p /etc/cni/net.d
+cat >/etc/cni/net.d/10-calico.conf <<EOF
+{
+    "name": "calico-k8s-network",
+    "type": "calico",
+    "etcd_endpoints": "http://<ETCD_IP>:<ETCD_PORT>",
+    "log_level": "info",
+    "ipam": {
+        "type": "calico-ipam"
+    },
+    "policy": {
+        "type": "k8s"
+    },
+    "kubernetes": {
+        "kubeconfig": "</PATH/TO/KUBECONFIG>"
+    }
+}
+EOF
+```
 
 
 
