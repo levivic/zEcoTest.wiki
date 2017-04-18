@@ -430,6 +430,31 @@ Start to build `calico/node`:
 ```shell
    make calico/node
 ```
+=======lei
+### 4. Install Calico CNI plugins
+Build CNI plugins `calico` and `calico-ipam`
+```
+cd /<source_root>/calico/src/github.com/projectcalico/
+git clone https://github.com/projectcalico/cni-plugin.git
+cd cni-plugin
+git checkout v1.6.2
+make dist/calico dist/calico-ipam
+```
+The `calico` and `calico-ipam` binaries will be at `dist` folder.
+
+Build the standard CNI `loopback` plugin
+```
+cd /<source_root>/calico/src/github.com/projectcalico/
+git clone https://github.com/containernetworking/cni.git
+cd cni
+git checkout v0.5.2
+./build.sh
+```
+The `loopback` binary will be at `bin` folder.
+
+
+
+
 
 ### 4. Test `calicoctl` (optional)
 ### 5. Run `calico` with Docker
