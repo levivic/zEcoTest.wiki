@@ -469,6 +469,44 @@ make docker-image
 docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
 ```
 
+### 6. Run a Kubernetes
+Download Kubernetes
+```
+cd /<source_root>/
+wget https://dl.k8s.io/v1.6.1/kubernetes-server-linux-s390x.tar.gz
+tar -xzvf kubernetes-server-linux-s390x.tar.gz
+export PATH=/<source_root>/kubernetes/server/bin:$PATH
+```
+
+You will run `docker`, `kubelet`, and `kube-proxy` outside of a container, the same way you would run any system daemon, so you just need the bare binaries. For `etcd`, `kube-apiserver`, `kube-controller-manager`, and `kube-scheduler`, we recommend that you run these as containers, so you need an image to be built. To build Kubernetes images:
+```
+docker load -i /<source_root>/kubernetes/server/bin/kube-apiserver.tar
+```
+
+For `etcd`,
+```
+cd /<source_root>/src/github.com/coreos/etcd
+```
+
+Modify `Dockerfile-release`
+```diff
+@@ -1,7 +1,8 @@
+-FROM alpine:latest
++FROM tmh1999/alpine-s390x
+
+-ADD etcd /usr/local/bin/
+-ADD etcdctl /usr/local/bin/
++ADD bin/etcd /usr/local/bin/
++ADD bin/etcdctl /usr/local/bin/
++ENV ETCD_UNSUPPORTED_ARCH=s390x
+ RUN mkdir -p /var/etcd/
+ RUN mkdir -p /var/lib/etcd/
+```
+
+Then 
+```
+docker build -f Dockerfile-release  -t quay.io/coreos/etcd:v3.1.2 .
+```
 
 ### 6. Using Calico with Kubernetes
 Run a `etcd` service locally
