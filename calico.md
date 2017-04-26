@@ -458,7 +458,127 @@ git checkout v0.5.2
 cp bin/loopback /opt/cni/bin
 ```
 
-### 5. Install the Calico network policy controller
+### 5. Install the Calico network policy controller =============== needs to be looked into carefully
+#### 5.1 Test libcalico, which is the Python library for building Calico plugin
+```
+git clone https://github.com/projectcalico/libcalico.git
+cd libcalico
+git checkout v0.19.0
+```
+
+##### 5.1.1 Building `calico/test:latest`
+###### Building `docker` base image
+```shell
+   cd  /<source_root>/calico/src/github.com/projectcalico/
+   git clone https://github.com/docker/docker
+   cd docker
+   git checkout v1.13.1
+   make binary
+   cd bundles/1.13.1/binary-daemon
+   cp ../binary-client/docker-1.13.1 .
+   ln -s docker-1.13.1 docker
+   tar cvf dd-1.13.1.tar docker*
+   gzip dd-1.13.1.tar
+```
+The built executable files are in `bundles/1.13.1/binary-client` and `bundles/1.13.1/binary-daemon`
+
+```shell
+   cd  /<source_root>/calico/src/github.com/projectcalico/
+   git clone https://github.com/docker-library/docker docker-lib
+   cd  docker-lib/17.03
+   cp  /<source_root>/calico/src/github.com/projectcalico/docker/bundles/1.13.1/binary-daemon/dd-1.13.1.tar .
+```
+Modify `Dockerfile` to install docker system (1.13.1) built before
+  
+```diff
+@@ -1,21 +1,17 @@
+-FROM alpine:3.5
++FROM tmh1999/alpine-s390x
+
+RUN apk add --no-cache \
+                ca-certificates \
+                curl \
+                openssl
+
+-ENV DOCKER_BUCKET get.docker.com
+-ENV DOCKER_VERSION 17.03.1-ce
+-ENV DOCKER_SHA256 820d13b5699b5df63f7032c8517a5f118a44e2be548dd03271a86656a544af55
+-
++COPY dd-1.13.1.tar.gz /tmp/
+RUN set -x \
+-       && curl -fSL "https://${DOCKER_BUCKET}/builds/Linux/x86_64/docker-${DOCKER_VERSION}.tgz" -o docker.tgz \
+-       && echo "${DOCKER_SHA256} *docker.tgz" | sha256sum -c - \
+-       && tar -xzvf docker.tgz \
+-       && mv docker/* /usr/local/bin/ \
+-       && rmdir docker \
+-       && rm docker.tgz \
++        && mkdir -p /tmp/docker \
++       && tar -xzvf /tmp/dd-1.13.1.tar.gz -C /tmp/docker \
++        && rm -rf /tmp/docker/*m5 /tmp/docker/*sha256 \
++       && mv /tmp/docker/docker*  /usr/local/bin/ \
++       && rm -rf /tmp/docker \
+        && docker -v
+
+```
+
+Build image `docker:1.13.1`
+
+```shell
+    docker build -t docker:1.13.1 .
+```
+
+###### 4.4 Build image `calico/test` ------------------starting from here
+```shell
+   cd  /<source_root>/calico/src/github.com/projectcalico/calicoctl
+```
+Modify `calico_test/Dockerfile.calico_test`
+
+```diff
+@@ -32,7 +32,7 @@
+# - run 'nosetests'
+-FROM docker:1.13.0
++FROM docker:1.13.1
+MAINTAINER Tom Denham <tom@projectcalico.org>
+
+# Running STs in this container requires that it has all dependencies installed
+@@ -45,11 +45,9 @@ RUN apk add --update python python-dev py2-pip py-setuptools openssl-dev libffi-
+-# Install etcdctl
+-RUN wget https://github.com/coreos/etcd/releases/download/v2.3.3/etcd-v2.3.3-linux-amd64.tar.gz && \
+-    tar -xzf etcd-v2.3.3-linux-amd64.tar.gz && \
+-    cd etcd-v2.3.3-linux-amd64 && \
+-    ln -s etcdctl /usr/local/bin/
++# Install etcdctl0
++COPY pkg /pkg/
++RUN tar -xzf pkg/etcd-v3.1.5-linux-s390x.tar.gz -C /usr/local/bin/
+```
+Modify `tests/st/utils/workload.py`
+
+```diff
+@@ -32,7 +32,7 @@ class Workload(object):
+-    def __init__(self, host, name, image="busybox", network="bridge", ip=None, labels=[]):
++    def __init__(self, host, name, image="s390x/busybox", network="bridge", ip=None, labels=[]):
+         """
+         Create the workload and detect its IPs.
+```
+Modify `tests/st/utils/docker_host.py`
+
+```diff
+@@ -412,7 +412,7 @@ class DockerHost(object):
+
+-    def create_workload(self, name, image="busybox", network="bridge", ip=None, labels=[]):
++    def create_workload(self, name, image="s390x/busybox", network="bridge", ip=None, labels=[]):
+         """
+```
+Then build image `calico/test`
+
+```shell
+   mkdir -p calico_test/pkg
+   cp /<source_root>/calico/src/github.com/projectcalico/etcd/bin/etcd-v3.1.5-linux-s390x.tar.gz  calico_test/pkg
+   make calico_test.created
+```
+
+===============================
+
 Build `calico/kube-policy-controller` image
 ```
 cd /<source_root>/calico/src/github.com/projectcalico/
