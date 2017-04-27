@@ -423,12 +423,19 @@ and modify docker file `calico_node/Dockerfile`
 +     cp command/* /usr/local/bin/
  # Install remaining runtime deps required for felix from the global repository
  RUN apk add --no-cache ip6tables ipset iputils iproute2 conntrack-tools
-
 ```
+
+Modify `calico_node/filesystem/etc/service/available/confd/run`
+```diff
+@@ -3,6 +3,6 @@ exec 2>&1
+
+-exec confd -confdir=/etc/calico/confd -interval=5 -watch -no-discover --log-level=debug \
++exec confd -confdir=/etc/calico/confd -interval=5 -watch  --log-level=debug \
+```
+
 Start to build `calico/node`:
 
-```
-shell
+```shell
 make calico/node
 docker tag calico/node quay.io/calico/node
 ```
