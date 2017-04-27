@@ -458,7 +458,77 @@ git checkout v0.5.2
 cp bin/loopback /opt/cni/bin
 ```
 
-### 5. Install the Calico network policy controller =============== needs to be looked into carefully
+### 5. Install the Calico network policy controller
+Build `calico/kube-policy-controller` image
+```
+cd /<source_root>/calico/src/github.com/projectcalico/
+git clone https://github.com/projectcalico/k8s-policy.git
+cd k8s-policy
+git checkout v0.5.4
+```
+
+Make changes to `Dockerfile`
+```diff
+@@ -12,7 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+
+-FROM alpine:3.4
++FROM tmh1999/alpine-s390x
+
+ ADD *.py /code/
+ ADD handlers /code/handlers
+@@ -22,8 +22,8 @@ RUN /build.sh
+
+ # Symlinks needed to workaround Alpine/Pyinstaller incompatibilties
+ # https://github.com/gliderlabs/docker-alpine/issues/48
+-RUN ln -s /lib/libc.musl-x86_64.so.1 ldd
++RUN ln -s /lib/libc.musl-s390x.so.1 ldd
+ RUN ln -s /lib /lib64
+-RUN ln -s /lib/ld-musl-x86_64.so.1 /lib64/ld-linux-x86-64.so.2
++RUN ln -s /lib/ld-musl-s390x.so.1 /lib64/ld-linux-s390x.so.2
+
+-ENTRYPOINT ["/dist/controller"]
++CMD python /code/controller.py
+```
+
+Make changes to `build.sh`
+```diff
+@@ -3,18 +3,10 @@ set -e
+ set -x
+
+ # Install the system packages needed for building the PyInstaller based binary
+-apk -U add --virtual temp python-dev py-pip alpine-sdk python py-setuptools openssl-dev libffi-dev
++apk -U add --virtual temp python python-dev py-pip alpine-sdk python py-setuptools openssl-dev libffi-dev
+
+ # Install python dependencies
+ pip install --upgrade pip
+ pip install -r https://raw.githubusercontent.com/projectcalico/libcalico/master/build-requirements-frozen.txt
+ pip install git+https://github.com/projectcalico/libcalico.git
+ pip install simplejson
+-
+-# Produce a binary - outputs to /dist/controller
+-pyinstaller /code/controller.py -ayF
+-
+-# Cleanup everything that was installed now that we have a self contained binary
+-apk del temp && rm -rf /var/cache/apk/*
+-rm -rf /usr/lib/python2.7
+-rm -rf /build
+```
+
+Then
+```
+make docker-image
+docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
+```
+
+
+
+
+
+
+
+
 #### 5.1 Test libcalico, which is the Python library for building Calico plugin
 ```
 git clone https://github.com/projectcalico/libcalico.git
@@ -593,15 +663,7 @@ Then build image `calico/test` and run the tests, which won't show failures.
 
 ===============================
 
-Build `calico/kube-policy-controller` image
-```
-cd /<source_root>/calico/src/github.com/projectcalico/
-git clone https://github.com/projectcalico/k8s-policy.git
-cd k8s-policy
-git checkout v0.5.4
-make docker-image
-docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
-```
+
 
 ### 6. Run a Kubernetes
 Download Kubernetes
