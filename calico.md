@@ -529,52 +529,66 @@ Build image `docker:1.13.1`
 
 ###### 4.4 Build image `calico/test` ------------------starting from here
 ```shell
-   cd  /<source_root>/calico/src/github.com/projectcalico/calicoctl
+   cd  /<source_root>/calico/src/github.com/projectcalico/libcalico
 ```
-Modify `calico_test/Dockerfile.calico_test`
+Modify `Dockerfile.calico_test`
 
 ```diff
-@@ -32,7 +32,7 @@
-# - run 'nosetests'
--FROM docker:1.13.0
+@@ -33,7 +33,7 @@
+ # - eliminate most isolation, (--uts=host --pid=host --net=host --privileged)
+ # - volume mount your ST source code
+ # - run 'nosetests'
+-FROM docker
 +FROM docker:1.13.1
-MAINTAINER Tom Denham <tom@projectcalico.org>
+ MAINTAINER Tom Denham <tom@projectcalico.org>
 
-# Running STs in this container requires that it has all dependencies installed
-@@ -45,11 +45,9 @@ RUN apk add --update python python-dev py2-pip py-setuptools openssl-dev libffi-
--# Install etcdctl
+ # Running STs in this containers require that it has all dependencies installed
+@@ -44,15 +44,14 @@ MAINTAINER Tom Denham <tom@projectcalico.org>
+ # docker-in-docker installation and configuration.
+ RUN apk add --update python python-dev py-pip py-setuptools openssl-dev libffi-dev \
+         git musl-dev gcc \
+-        iptables ip6tables iproute2 iputils ipset curl && \
+-        curl -o glibc.apk -L "https://github.com/andyshinn/alpine-pkg-glibc/releases/download/2.23-r1/glibc-2.23-r1.apk" && \
+-        apk add --allow-untrusted glibc.apk && \
+-        curl -o glibc-bin.apk -L "https://github.com/andyshinn/alpine-pkg-glibc/releases/download/2.23-r1/glibc-bin-2.23-r1.apk" && \
+-        apk add --allow-untrusted glibc-bin.apk && \
+-        /usr/glibc-compat/sbin/ldconfig /lib /usr/glibc/usr/lib && \
+-        echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
+-        rm -f glibc.apk glibc-bin.apk && \
+-        rm -rf /var/cache/apk/*
++        iptables ip6tables iproute2 iputils ipset curl
++
++COPY pkg /pkg/
++RUN  cd / && \
++     tar xvf pkg/glibc-bin-2.25.tar.gz && \
++     mv /pkg/ld.so.conf /usr/glibc-compat/etc/   &&  \
++     /usr/glibc-compat/sbin/ldconfig /lib /usr/glibc/usr/lib && \
++     echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf
+
+ # Install libcalico and its requirements
+ ADD . /tmp/pycalico
+@@ -63,10 +62,10 @@ RUN pip install -r /tmp/pycalico/calico_test/requirements.txt
+ ADD calico_test/tests tests
+
+ # Install etcdctl
 -RUN wget https://github.com/coreos/etcd/releases/download/v2.3.3/etcd-v2.3.3-linux-amd64.tar.gz && \
 -    tar -xzf etcd-v2.3.3-linux-amd64.tar.gz && \
 -    cd etcd-v2.3.3-linux-amd64 && \
 -    ln -s etcdctl /usr/local/bin/
-+# Install etcdctl0
 +COPY pkg /pkg/
-+RUN tar -xzf pkg/etcd-v3.1.5-linux-s390x.tar.gz -C /usr/local/bin/
++RUN tar -xzf pkg/etcd-v3.1.2-linux-s390x.tar.gz -C /usr/local/bin/ && \
++    rm -rf /pkg
++
+
+ # The container is used by mounting the code-under-test to /code
+ WORKDIR /code/
 ```
-Modify `tests/st/utils/workload.py`
 
-```diff
-@@ -32,7 +32,7 @@ class Workload(object):
--    def __init__(self, host, name, image="busybox", network="bridge", ip=None, labels=[]):
-+    def __init__(self, host, name, image="s390x/busybox", network="bridge", ip=None, labels=[]):
-         """
-         Create the workload and detect its IPs.
-```
-Modify `tests/st/utils/docker_host.py`
+Create the `pkg` folder which contains `etcd-v3.1.2-linux-s390x.tar.gz`, `glibc-bin-2.25.tar.gz` and `ld.so.conf`, as mentioned before.
 
-```diff
-@@ -412,7 +412,7 @@ class DockerHost(object):
-
--    def create_workload(self, name, image="busybox", network="bridge", ip=None, labels=[]):
-+    def create_workload(self, name, image="s390x/busybox", network="bridge", ip=None, labels=[]):
-         """
-```
-Then build image `calico/test`
-
+Then build image `calico/test` and run the tests, which won't show failures. 
 ```shell
-   mkdir -p calico_test/pkg
-   cp /<source_root>/calico/src/github.com/projectcalico/etcd/bin/etcd-v3.1.5-linux-s390x.tar.gz  calico_test/pkg
-   make calico_test.created
+   make test
 ```
 
 ===============================
