@@ -567,6 +567,14 @@ We highly recommend using the latest stable Kubernetes release, but if you’re 
 * Option 2: Annotate the Kubernetes Node API object with net.experimental.kubernetes.io/proxy-mode set to iptables.
 
 ### 6. Testing
+
+Build some images:
+```
+docker pull sinenomine/nginx-s390x
+docker pull s390x/busybox
+```
+Also build `gcr.io/google_containers/pause-s390x:3.0` following https://github.com/linux-on-ibm-z/docs/wiki/Building-Pause
+
 Start with a local Kubernetes instance,
 ```
 git clone https://github.com/kubernetes/kubernetes.git
