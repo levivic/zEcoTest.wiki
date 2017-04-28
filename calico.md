@@ -439,10 +439,10 @@ Start to build `calico/node`:
 make calico/node
 docker tag calico/node quay.io/calico/node
 ```
-=======lei
-### 4. Install Calico CNI plugins
+### 4. Build Kubernetes Support
+#### 4.1. Install Calico CNI plugins
 ```
-mkdir -p /opt/cni/bin
+mkdir -p /opt/calico/bin
 ```
 
 Build CNI plugins `calico` and `calico-ipam`
@@ -452,7 +452,7 @@ git clone https://github.com/projectcalico/cni-plugin.git
 cd cni-plugin
 git checkout v1.6.2
 make dist/calico dist/calico-ipam
-cp dist/* /opt/cni/bin
+cp dist/* /opt/calico/bin
 ```
 
 Build the standard CNI `loopback` plugin
@@ -462,10 +462,10 @@ git clone https://github.com/containernetworking/cni.git
 cd cni
 git checkout v0.5.2
 ./build.sh
-cp bin/loopback /opt/cni/bin
+cp bin/loopback /opt/calico/bin
 ```
 
-### 5. Install the Calico network policy controller
+#### 4.2. Install the Calico network policy controller
 Build `calico/kube-policy-controller` image
 ```
 cd /<source_root>/calico/src/github.com/projectcalico/
@@ -477,21 +477,21 @@ git checkout v0.5.4
 Make changes to `Dockerfile`
 ```diff
 @@ -12,7 +12,7 @@
- # See the License for the specific language governing permissions and
- # limitations under the License.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 -FROM alpine:3.4
 +FROM tmh1999/alpine-s390x
 
- ADD *.py /code/
- ADD handlers /code/handlers
+ADD *.py /code/
+ADD handlers /code/handlers
 @@ -22,8 +22,8 @@ RUN /build.sh
 
- # Symlinks needed to workaround Alpine/Pyinstaller incompatibilties
- # https://github.com/gliderlabs/docker-alpine/issues/48
+# Symlinks needed to workaround Alpine/Pyinstaller incompatibilties
+# https://github.com/gliderlabs/docker-alpine/issues/48
 -RUN ln -s /lib/libc.musl-x86_64.so.1 ldd
 +RUN ln -s /lib/libc.musl-s390x.so.1 ldd
- RUN ln -s /lib /lib64
+RUN ln -s /lib /lib64
 -RUN ln -s /lib/ld-musl-x86_64.so.1 /lib64/ld-linux-x86-64.so.2
 +RUN ln -s /lib/ld-musl-s390x.so.1 /lib64/ld-linux-s390x.so.2
 
@@ -502,17 +502,17 @@ Make changes to `Dockerfile`
 Make changes to `build.sh`
 ```diff
 @@ -3,18 +3,10 @@ set -e
- set -x
+set -x
 
- # Install the system packages needed for building the PyInstaller based binary
+# Install the system packages needed for building the PyInstaller based binary
 -apk -U add --virtual temp python-dev py-pip alpine-sdk python py-setuptools openssl-dev libffi-dev
 +apk -U add --virtual temp python python-dev py-pip alpine-sdk python py-setuptools openssl-dev libffi-dev
 
- # Install python dependencies
- pip install --upgrade pip
- pip install -r https://raw.githubusercontent.com/projectcalico/libcalico/master/build-requirements-frozen.txt
- pip install git+https://github.com/projectcalico/libcalico.git
- pip install simplejson
+# Install python dependencies
+pip install --upgrade pip
+pip install -r https://raw.githubusercontent.com/projectcalico/libcalico/master/build-requirements-frozen.txt
+pip install git+https://github.com/projectcalico/libcalico.git
+pip install simplejson
 -
 -# Produce a binary - outputs to /dist/controller
 -pyinstaller /code/controller.py -ayF
@@ -529,242 +529,77 @@ make docker-image
 docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
 ```
 
+#### 4.3 Installing the Calico network policy controller
+The `calico/kube-policy-controller` implements the Kubernetes NetworkPolicy API by watching the Kubernetes API for Pod, Namespace, and NetworkPolicy events and configuring Calico in response. It runs as a single pod managed by a Deployment.
+To install the policy controller:
 
-
-
-
-
-
-
-#### 5.1 Test libcalico, which is the Python library for building Calico plugin
+* Download the [policy controller manifest](docs.projectcalico.org/v2.1/getting-started/kubernetes/installation/policy-controller.yaml).
+* Modify `<ETCD_ENDPOINTS>` to point to your `etcd` cluster.
+* Install it using kubectl.
 ```
-git clone https://github.com/projectcalico/libcalico.git
-cd libcalico
-git checkout v0.19.0
+$ kubectl create -f policy-controller.yaml
+```
+After a few moments, you should see the policy controller enter Running state:
+```
+$ kubectl get pods --namespace=kube-system
+NAME                              READY                    STATUS              RESTARTS             AGE
+calico-policy-controller          1/1                      Running             0                    1m
 ```
 
-##### 5.1.1 Building `calico/test:latest`
-###### Building `docker` base image
-```shell
-   cd  /<source_root>/calico/src/github.com/projectcalico/
-   git clone https://github.com/docker/docker
-   cd docker
-   git checkout v1.13.1
-   make binary
-   cd bundles/1.13.1/binary-daemon
-   cp ../binary-client/docker-1.13.1 .
-   ln -s docker-1.13.1 docker
-   tar cvf dd-1.13.1.tar docker*
-   gzip dd-1.13.1.tar
-```
-The built executable files are in `bundles/1.13.1/binary-client` and `bundles/1.13.1/binary-daemon`
+### 5. Configure Kubernetes
+#### 5.1 The Kubelet needs to be configured to use the Calico network plugin when starting pods.
 
-```shell
-   cd  /<source_root>/calico/src/github.com/projectcalico/
-   git clone https://github.com/docker-library/docker docker-lib
-   cd  docker-lib/17.03
-   cp  /<source_root>/calico/src/github.com/projectcalico/docker/bundles/1.13.1/binary-daemon/dd-1.13.1.tar .
+The `kubelet` can be configured to use Calico by starting it with the following options
 ```
-Modify `Dockerfile` to install docker system (1.13.1) built before
-  
+    --network-plugin=cni
+    --cni-conf-dir=/etc/cni/net.d
+    --cni-bin-dir=/opt/calico/bin
+```
+
+For Kubernetes versions prior to v1.4.0, the `cni-conf-dir` and `cni-bin-dir` options are not supported. Use `--network-plugin-dir=/etc/cni/net.d` instead.
+
+#### 5.2. Configuring the Kube-Proxy
+
+In order to use Calico policy with Kubernetes, the `kube-proxy` component must be configured to leave the source address of service bound traffic intact. This feature is first officially supported in Kubernetes v1.1.0 and is the default mode starting in Kubernetes v1.2.0.
+
+We highly recommend using the latest stable Kubernetes release, but if you’re using an older release there are two ways to enable this behavior.
+* Option 1: Start the kube-proxy with the --proxy-mode=iptables option.
+* Option 2: Annotate the Kubernetes Node API object with net.experimental.kubernetes.io/proxy-mode set to iptables.
+
+### 6. Testing
+Start with a local Kubernetes instance,
+```
+git clone https://github.com/kubernetes/kubernetes.git
+cd kubernetes
+git checkout v1.6.0
+```
+
+Configure `kubelet` by modifying `hack/local-up-cluster.sh`,
 ```diff
-@@ -1,21 +1,17 @@
--FROM alpine:3.5
-+FROM tmh1999/alpine-s390x
-
-RUN apk add --no-cache \
-                ca-certificates \
-                curl \
-                openssl
-
--ENV DOCKER_BUCKET get.docker.com
--ENV DOCKER_VERSION 17.03.1-ce
--ENV DOCKER_SHA256 820d13b5699b5df63f7032c8517a5f118a44e2be548dd03271a86656a544af55
--
-+COPY dd-1.13.1.tar.gz /tmp/
-RUN set -x \
--       && curl -fSL "https://${DOCKER_BUCKET}/builds/Linux/x86_64/docker-${DOCKER_VERSION}.tgz" -o docker.tgz \
--       && echo "${DOCKER_SHA256} *docker.tgz" | sha256sum -c - \
--       && tar -xzvf docker.tgz \
--       && mv docker/* /usr/local/bin/ \
--       && rmdir docker \
--       && rm docker.tgz \
-+        && mkdir -p /tmp/docker \
-+       && tar -xzvf /tmp/dd-1.13.1.tar.gz -C /tmp/docker \
-+        && rm -rf /tmp/docker/*m5 /tmp/docker/*sha256 \
-+       && mv /tmp/docker/docker*  /usr/local/bin/ \
-+       && rm -rf /tmp/docker \
-        && docker -v
-
+@@ -31,9 +31,9 @@ KUBELET_AUTHENTICATION_WEBHOOK=${KUBELET_AUTHENTICATION_WEBHOOK:-""}
+ POD_MANIFEST_PATH=${POD_MANIFEST_PATH:-"/var/run/kubernetes/static-pods"}
+ KUBELET_FLAGS=${KUBELET_FLAGS:-""}
+ # Name of the network plugin, eg: "kubenet"
+-NET_PLUGIN=${NET_PLUGIN:-""}
++NET_PLUGIN=${NET_PLUGIN:-"cni"}
+ # Place the binaries required by NET_PLUGIN in this directory, eg: "/home/kubernetes/bin".
+-NET_PLUGIN_DIR=${NET_PLUGIN_DIR:-""}
++NET_PLUGIN_DIR=${NET_PLUGIN_DIR:-"/etc/cni/net.d"}
+ SERVICE_CLUSTER_IP_RANGE=${SERVICE_CLUSTER_IP_RANGE:-10.0.0.0/24}
+ FIRST_SERVICE_CLUSTER_IP=${FIRST_SERVICE_CLUSTER_IP:-10.0.0.1}
+ # if enabled, must set CGROUP_ROOT
 ```
 
-Build image `docker:1.13.1`
-
-```shell
-    docker build -t docker:1.13.1 .
-```
-
-###### 4.4 Build image `calico/test` ------------------starting from here
-```shell
-   cd  /<source_root>/calico/src/github.com/projectcalico/libcalico
-```
-Modify `Dockerfile.calico_test`
-
-```diff
-@@ -33,7 +33,7 @@
- # - eliminate most isolation, (--uts=host --pid=host --net=host --privileged)
- # - volume mount your ST source code
- # - run 'nosetests'
--FROM docker
-+FROM docker:1.13.1
- MAINTAINER Tom Denham <tom@projectcalico.org>
-
- # Running STs in this containers require that it has all dependencies installed
-@@ -44,15 +44,14 @@ MAINTAINER Tom Denham <tom@projectcalico.org>
- # docker-in-docker installation and configuration.
- RUN apk add --update python python-dev py-pip py-setuptools openssl-dev libffi-dev \
-         git musl-dev gcc \
--        iptables ip6tables iproute2 iputils ipset curl && \
--        curl -o glibc.apk -L "https://github.com/andyshinn/alpine-pkg-glibc/releases/download/2.23-r1/glibc-2.23-r1.apk" && \
--        apk add --allow-untrusted glibc.apk && \
--        curl -o glibc-bin.apk -L "https://github.com/andyshinn/alpine-pkg-glibc/releases/download/2.23-r1/glibc-bin-2.23-r1.apk" && \
--        apk add --allow-untrusted glibc-bin.apk && \
--        /usr/glibc-compat/sbin/ldconfig /lib /usr/glibc/usr/lib && \
--        echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
--        rm -f glibc.apk glibc-bin.apk && \
--        rm -rf /var/cache/apk/*
-+        iptables ip6tables iproute2 iputils ipset curl
-+
-+COPY pkg /pkg/
-+RUN  cd / && \
-+     tar xvf pkg/glibc-bin-2.25.tar.gz && \
-+     mv /pkg/ld.so.conf /usr/glibc-compat/etc/   &&  \
-+     /usr/glibc-compat/sbin/ldconfig /lib /usr/glibc/usr/lib && \
-+     echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf
-
- # Install libcalico and its requirements
- ADD . /tmp/pycalico
-@@ -63,10 +62,10 @@ RUN pip install -r /tmp/pycalico/calico_test/requirements.txt
- ADD calico_test/tests tests
-
- # Install etcdctl
--RUN wget https://github.com/coreos/etcd/releases/download/v2.3.3/etcd-v2.3.3-linux-amd64.tar.gz && \
--    tar -xzf etcd-v2.3.3-linux-amd64.tar.gz && \
--    cd etcd-v2.3.3-linux-amd64 && \
--    ln -s etcdctl /usr/local/bin/
-+COPY pkg /pkg/
-+RUN tar -xzf pkg/etcd-v3.1.2-linux-s390x.tar.gz -C /usr/local/bin/ && \
-+    rm -rf /pkg
-+
-
- # The container is used by mounting the code-under-test to /code
- WORKDIR /code/
-```
-
-Create the `pkg` folder which contains `etcd-v3.1.2-linux-s390x.tar.gz`, `glibc-bin-2.25.tar.gz` and `ld.so.conf`, as mentioned before.
-
-Then build image `calico/test` and run the tests, which won't show failures. 
-```shell
-   make test
-```
-
-===============================
-
-
-
-### 6. Run a Kubernetes
-Download Kubernetes
-```
-cd /<source_root>/
-wget https://dl.k8s.io/v1.6.1/kubernetes-server-linux-s390x.tar.gz
-tar -xzvf kubernetes-server-linux-s390x.tar.gz
-export PATH=/<source_root>/kubernetes/server/bin:$PATH
-```
-
-You will run `docker`, `kubelet`, and `kube-proxy` outside of a container, the same way you would run any system daemon, so you just need the bare binaries. For `etcd`, `kube-apiserver`, `kube-controller-manager`, and `kube-scheduler`, we recommend that you run these as containers, so you need an image to be built. To build Kubernetes images:
-```
-docker load -i /<source_root>/kubernetes/server/bin/kube-apiserver.tar
-```
-
-For `etcd`,
-```
-cd /<source_root>/src/github.com/coreos/etcd
-```
-
-Modify `Dockerfile-release`
-```diff
-@@ -1,7 +1,8 @@
--FROM alpine:latest
-+FROM tmh1999/alpine-s390x
-
--ADD etcd /usr/local/bin/
--ADD etcdctl /usr/local/bin/
-+ADD bin/etcd /usr/local/bin/
-+ADD bin/etcdctl /usr/local/bin/
-+ENV ETCD_UNSUPPORTED_ARCH=s390x
- RUN mkdir -p /var/etcd/
- RUN mkdir -p /var/lib/etcd/
-```
-
-Then 
-```
-docker build -f Dockerfile-release  -t quay.io/coreos/etcd:v3.1.2 .
-```
-
-### 6. Using Calico with Kubernetes
-Run a `etcd` service locally
-```
-export ETCD_UNSUPPORTED_ARCH=s390x
-cd /<source_root>/src/github.com/coreos/etcd
-./bin/etcd &
-```
-
-The Kubernetes master and each Kubernetes node require the `calico/node` container. Each node must also be recorded in the Calico datastore. The `calico/node` container can be run directly through docker, or it can be done using the calicoctl utility.
-```
-mkdir -p /<demo>/
-cd /<demo>/
-cp /<source_root>/calico/src/github.com/projectcalico/calicoctl/dist/calicoctl .
-ETCD_ENDPOINTS=http://<ETCD_IP>:<ETCD_PORT> ./calicoctl node run
-```
-Replace `<ETCD_IP>:<ETCD_PORT>` with your `etcd` configuration. In our case it is `127.0.0.1:2379`.
-
-Prepare a Calico CNI configuration file
-```
-mkdir -p /etc/cni/net.d
-cat >/etc/cni/net.d/10-calico.conf <<EOF
-{
-    "name": "calico-k8s-network",
-    "type": "calico",
-    "etcd_endpoints": "http://<ETCD_IP>:<ETCD_PORT>",
-    "log_level": "info",
-    "ipam": {
-        "type": "calico-ipam"
-    },
-    "policy": {
-        "type": "k8s"
-    },
-    "kubernetes": {
-        "kubeconfig": "</PATH/TO/KUBECONFIG>"
-    }
-}
-EOF
-```
-
-The `calico/kube-policy-controller` implements the Kubernetes NetworkPolicy API by watching the Kubernetes API for Pod, Namespace, and NetworkPolicy events and configuring Calico in response. It runs as a single pod managed by a Deployment. To install the policy controller, download the policy controller manifest:
-```
-wget http://docs.projectcalico.org/v2.1/getting-started/kubernetes/installation/policy-controller.yaml
-```
-
-Modify `<ETCD_ENDPOINTS>` to point to your `etcd` cluster. Then install it using kubectl:
 ```
 kubectl create -f policy-controller.yaml
+kubectl get pods --namespace=kube-system
+kubectl create ns policy-demo
+kubectl run --namespace=policy-demo nginx --replicas=2 --image=sinenomine/nginx-s390x
+kubectl expose --namespace=policy-demo deployment nginx --port=80
+kubectl run --namespace=policy-demo access --rm -ti --image s390x/busybox /bin/sh
 ```
 
 
-
-### 4. Test `calicoctl` (optional)
-### 5. Run `calico` with Docker
-After building `calictoctl` and `calico/node`, it is ready to run `calico` with docker, please refer [Document](http://docs.projectcalico.org/v2.1/getting-started/docker/)
 
 ### References:
 https://github.com/projectcalico
