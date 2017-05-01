@@ -622,7 +622,7 @@ Configure `kubelet` by modifying `hack/local-up-cluster.sh`,
 kubectl create -f policy-controller.yaml
 kubectl get pods --namespace=kube-system
 kubectl create ns policy-demo
-kubectl run --namespace=policy-demo nginx --replicas=2 --image=sinenomine/nginx-s390x
+kubectl run --namespace=policy-demo nginx --replicas=2 --image=nginx
 kubectl expose --namespace=policy-demo deployment nginx --port=80
 kubectl run --namespace=policy-demo access --rm -ti --image s390x/busybox /bin/sh
 ```
