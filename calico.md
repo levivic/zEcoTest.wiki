@@ -568,9 +568,29 @@ We highly recommend using the latest stable Kubernetes release, but if you’re 
 
 ### 6. Testing
 
-Build some images:
+#### 6.1. Build image `nginx`
+```shell
+   cd  /<source_root>/calico/src/github.com/projectcalico/
+   git clone https://github.com/nginxinc/docker-nginx
+   cd docker-nginx
+   git clone 1.11.10
+   cd stable/alpine
 ```
-docker pull sinenomine/nginx-s390x
+Modify `Dockerfile`
+
+```diff
+@@ -1,4 +1,4 @@
+-FROM alpine:3.4
++FROM tmh1999/alpine-s390x
+```
+Then build image
+
+```shell
+   docker build -t nginx .
+```
+
+#### 6.2. Build some images:
+```
 docker pull s390x/busybox
 ```
 Also build `gcr.io/google_containers/pause-s390x:3.0` following https://github.com/linux-on-ibm-z/docs/wiki/Building-Pause
