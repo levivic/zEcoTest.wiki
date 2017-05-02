@@ -619,6 +619,7 @@ Configure `kubelet` by modifying `hack/local-up-cluster.sh`,
 ```
 
 ```
+ETCD_ENDPOINTS=http://127.0.0.1:2379 calicoctl node run
 kubectl create -f policy-controller.yaml
 kubectl get pods --namespace=kube-system
 kubectl create ns policy-demo
