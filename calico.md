@@ -420,7 +420,7 @@ and modify docker file `calico_node/Dockerfile`
 -RUN apk add --no-cache --repository "http://alpine.gliderlabs.com/alpine/edge/community" runit
 -
 +RUN  tar xvf pkg/runit.tar.gz  && \
-+     cp command/* /usr/local/bin/
++     cp command/* /sbin
  # Install remaining runtime deps required for felix from the global repository
  RUN apk add --no-cache ip6tables ipset iputils iproute2 conntrack-tools
 ```
