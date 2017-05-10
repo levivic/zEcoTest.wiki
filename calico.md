@@ -442,7 +442,7 @@ docker tag calico/node quay.io/calico/node
 ### 4. Build Kubernetes Support
 #### 4.1. Install Calico CNI plugins
 ```
-mkdir -p /opt/calico/bin
+mkdir -p /opt/cni/bin
 ```
 
 Build CNI plugins `calico` and `calico-ipam`
@@ -452,7 +452,7 @@ git clone https://github.com/projectcalico/cni-plugin.git
 cd cni-plugin
 git checkout v1.6.2
 make dist/calico dist/calico-ipam
-cp dist/* /opt/calico/bin
+cp dist/* /opt/cni/bin
 ```
 
 Build the standard CNI `loopback` plugin
@@ -462,7 +462,7 @@ git clone https://github.com/containernetworking/cni.git
 cd cni
 git checkout v0.5.2
 ./build.sh
-cp bin/loopback /opt/calico/bin
+cp bin/loopback /opt/cni/bin
 ```
 
 #### 4.2. Install the Calico network policy controller
@@ -553,7 +553,7 @@ The `kubelet` can be configured to use Calico by starting it with the following 
 ```
     --network-plugin=cni
     --cni-conf-dir=/etc/cni/net.d
-    --cni-bin-dir=/opt/calico/bin
+    --cni-bin-dir=/opt/cni/bin
 ```
 
 For Kubernetes versions prior to v1.4.0, the `cni-conf-dir` and `cni-bin-dir` options are not supported. Use `--network-plugin-dir=/etc/cni/net.d` instead.
