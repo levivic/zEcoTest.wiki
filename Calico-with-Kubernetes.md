@@ -16,10 +16,13 @@ _**General Notes:**_
   * Docker -- Instructions for install Docker can be found [here](https://www.ibm.com/developerworks/linux/linux390/docker.html)
   * etcd  -- Instructions for building etcd can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-etcd)
   * Kubernetes  -- An existing Kubernetes cluster running Kubernetes >= v1.1. To use NetworkPolicy, Kubernetes >= v1.3.0 is required.
-  * Calico basic components  -- Instructions for building the basic Calico components, which includes `calicoctl` and `calico/node` can be found [here](https://)
 
-### 1. Build Kubernetes Support
-#### 1.1. Install Calico CNI plugins
+### 1. Build Calico basic components
+
+Instructions for building the basic Calico components, which includes `calicoctl` and `calico/node` can be found [here](https://)
+
+### 2. Build Kubernetes Support
+#### 2.1. Install Calico CNI plugins
 ```
 mkdir -p /opt/cni/bin
 ```
@@ -44,7 +47,7 @@ git checkout v0.5.2
 cp bin/loopback /opt/cni/bin
 ```
 
-#### 1.2. Install the Calico network policy controller
+#### 2.2. Build the Calico network policy controller
 Build `calico/kube-policy-controller` image
 ```
 cd /<source_root>/calico/src/github.com/projectcalico/
@@ -108,7 +111,7 @@ make docker-image
 docker tag calico/kube-policy-controller quay.io/calico/kube-policy-controller:v0.5.4
 ```
 
-#### 1.3. Install Calico in Kubernetes environment
+### 3. Install Calico in Kubernetes environment
 Once you have all necessary components built on z systems, you can 
 
 1. Configure and run your Kubernetes following [here](http://docs.projectcalico.org/v2.1/getting-started/kubernetes/installation/integration#configuring-kubernetes)
