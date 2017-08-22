@@ -55,6 +55,10 @@ Ubuntu:
 ```
 apt-get install autoconf automake libtool curl make g++ unzip
 ```
+RHEL:
+```
+yum install autoconf automake libtool curl make gcc-c++ unzip
+```
 
 
 ```
