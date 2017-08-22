@@ -50,6 +50,13 @@ mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 ```
 
 #### Build Pre-compiled Protoc artifact of Protobuf
+
+Ubuntu:
+```
+apt-get install autoconf automake libtool curl make g++ unzip
+```
+
+
 ```
 cd /<source_root>/
 git clone https://github.com/google/protobuf.git
