@@ -415,7 +415,7 @@ cd /<source_root>/
 git clone https://github.com/apache/thrift.git
 cd thrift
 git checkout 0.9.3
-./bootstrap
+./bootstrap.sh
 ./configure
 make
 ```
