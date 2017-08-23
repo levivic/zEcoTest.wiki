@@ -386,7 +386,7 @@ git clone https://github.com/apache/thrift.git
 cd thrift
 git checkout 0.9.3
 apt-get install automake bison flex g++ git libboost1.61-all-dev libevent-dev libssl-dev libtool make pkg-config
-./bootstrap
+./bootstrap.sh
 ./configure
 make
 mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
