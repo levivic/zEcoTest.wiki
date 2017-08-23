@@ -15,7 +15,7 @@
 #### Install Java
 For SLES
 ```
-zypper install openjdk-1.8.0, openjdk-1.8.0-devel
+zypper install java-1_8_0-openjdk java-1_8_0-openjdk-devel
 ```
 For RHEL
 ```
