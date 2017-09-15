@@ -420,29 +420,97 @@ git checkout 0.9.3
 make
 ```
 
-#### Install Openjfx (This is a hack for now on SLES and RHEL)
-Copy Javafx the following libraries from Unbuntu 
+#### Build Openjfx
+
+##### Install dependencies
+
+For RHEL
 ```
-/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x/libjfxwebkit.so
-/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/s390x/libjfxmedia.so
-/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/ext/jfxrt.jar
-/usr/lib/jvm/java-8-openjdk-s390x/jre/lib/jfxswt.jar
+yum update
+yum install -y mercurial bison flex gperf ksh pkgconfig libpng12-devel libjpeg-devel libxml2-devel libxslt-devel systemd-devel glib2-devel  gtk2-devel libXtst-devel pango-devel freetype-deve cmake ruby ant
+export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0/
+export JDK_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0/
 ```
 
-to SLES
+For SLES
 ```
-/usr/lib64/jvm/java/jre/lib/s390x/libjfxwebkit.so
-/usr/lib64/jvm/java/jre/lib/s390x/libjfxmedia.so
-/usr/lib64/jvm/java/jre/lib/ext/jfxrt.jar
-/usr/lib64/jvm/java/jre/lib/jfxswt.jar
+zypper update
+zypper install -y mercurial bison flex gperf mksh pkg-config libpng12-devel libjpeg62-devel libxml2-devel libxslt-devel systemd-devel glib2-devel gtk2-devel libXtst-devel pango-devel freetype-devel cmake ruby ant
+export JAVA_HOME=/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/
+export JDK_HOME=/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/
 ```
 
-to RHEL
+Install gradle-1.8 for java 8
 ```
-/usr/lib/jvm/java/jre/lib/s390x/libjfxwebkit.so
-/usr/lib/jvm/java/jre/lib/s390x/libjfxmedia.so
-/usr/lib/jvm/java/jre/lib/ext/jfxrt.jar
-/usr/lib/jvm/java/jre/lib/jfxswt.jar
+cd /<source_root>
+wget https://services.gradle.org/distributions/gradle-1.8-bin.zip
+mkdir /opt/gradle
+unzip -d /opt/gradle gradle-1.8-bin.zip
+export PATH=$PATH:/opt/gradle/gradle-1.8/bin
+```
+
+##### Build Openjfx from source
+```
+hg clone http://hg.openjdk.java.net/openjfx/8u-dev/rt
+cd rt
+```
+
+Make changes to `./build.gradle`
+```diff
+250c250
+< ext.IS_64 = OS_ARCH.toLowerCase().contains("64")
+---
+> ext.IS_64 = OS_ARCH.toLowerCase().contains("64") || OS_ARCH.contains("s390x")
+707c708
+< } else if (IS_LINUX && OS_ARCH != "i386" && OS_ARCH != "amd64") {
+---
+> } else if (IS_LINUX && OS_ARCH != "i386" && OS_ARCH != "amd64" && OS_ARCH != "s390x") {
+```
+
+For SLES only, make changes to `./modules/swing/src/main/java/javafx/embed/swing/JFXPannel.java`
+```diff
+83a84
+> import sun.java2d.SurfaceData;
+626a628,645
+>     // FIXME: once we move to JDK 9 as the boot JDK we should remove the
+>     // reflection code from this method, consider changing it to
+>     // use double rather than int, and account for the possibility of
+>     // a different scale factor in X and Y.
+>     private int getDefaultScale(SurfaceData surfaceData) {
+>         /*
+>         double scale = surfaceData.getDefaultScaleX();
+>         */
+>         double scale = 1;
+>         try {
+>             Method meth = SurfaceData.class.getMethod("getDefaultScaleX");
+>             scale = (Double)meth.invoke(surfaceData);
+>         } catch (Exception ex) {
+>         }
+>
+>         return (int)Math.round(scale);
+>     }
+>
+723c742
+<                 newScaleFactor = ((SunGraphics2D)g).surfaceData.getDefaultScaleX();
+---
+>                 newScaleFactor = getDefaultScale(((SunGraphics2D)g).surfaceData);
+```
+
+Then
+```
+gradle
+```
+
+After the building process is finished, for SLES
+```
+cp ./build/sdk/rt/lib/ext/jfxrt.jar /usr/lib64/jvm/java/jre/lib/ext/
+cp ./build/sdk/rt/lib/jfxswt.jar /usr/lib64/jvm/java/jre/lib/
+```
+
+For RHEL,
+```
+cp ./build/sdk/rt/lib/ext/jfxrt.jar /usr/lib/jvm/java/jre/lib/ext/
+cp ./build/sdk/rt/lib/jfxswt.jar /usr/lib/jvm/java/jre/lib/
 ```
 
 #### Install JNA
