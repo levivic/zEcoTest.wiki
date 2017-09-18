@@ -1,9 +1,6 @@
-<!---PACKAGE:ONOS--->
-<!---DISTRO:Ubuntu 16.10--->
+# Building ONOS
 
-# Building ONOS 1.9.0 on Ubuntu 16.10
-
-[ONOS](http://onosproject.org/) (Open Network Operating System) is a software defined networking (SDN) OS for service providers that has scalability, high availability, high performance and abstractions to make it easy to create apps and services. The instructions provided below specify the steps to build ONOS 1.9.0 on IBM z Systems for Ubuntu 16.10:
+[ONOS](http://onosproject.org/) (Open Network Operating System) is a software defined networking (SDN) OS for service providers that has scalability, high availability, high performance and abstractions to make it easy to create apps and services. The instructions provided below specify the steps to build ONOS 1.9.0 on IBM Z for Ubuntu 16.10, RHEL 7 and SLES 12 SP 2:
 
 ### _**General Note:**_
 * _A directory \<source root\> will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it_
@@ -12,16 +9,33 @@
 
 ### Step 1: Install the dependencies
 
-#### Install some basic dependencies
+#### Install Java 8
+Ubuntu:
 ```
 apt-get update
-apt-get install wget openjdk-8-jdk git openjfx libjna-java
+apt-get install wget openjdk-8-jdk git
+```
+
+RHEL:
+```
+yum update
+yum install -y java-1.8.0-openjdk java-1.8.0-openjdk-devel wget git
+```
+
+SLES:
+```
+zypper update
+zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git
 ```
 
 #### Install Maven
+Ubuntu:
 ```
 apt-get install maven
 ```
+
+RHEL and SLES:
+Following https://github.com/linux-on-ibm-z/docs/wiki/Building-Maven, note that you should replace ibm-java with openjdk 8
 
 #### Install Karaf
 ```
@@ -29,6 +43,7 @@ cd /<source_root>/
 git clone https://github.com/apache/karaf.git
 cd karaf
 git checkout karaf-3.0.8
+export MAVEN_OPTS="-Xms1024m -Xmx4096m -Xss4m"
 mvn clean install -DskipTests
 cd ..
 cp karaf/assemblies/apache-karaf/target/apache-karaf-3.0.8.tar.gz .
@@ -47,6 +62,26 @@ mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
 ```
 
 #### Build Pre-compiled Protoc artifact of Protobuf
+
+##### Install dependencies:
+
+Ubuntu:
+```
+apt-get install -y autoconf automake libtool curl make g++ unzip
+```
+
+REHL:
+```
+yum install -y autoconf automake libtool curl make g++ unzip
+```
+
+SLES:
+```
+zypper install -y autoconf automake libtool curl make g++ unzip
+```
+
+##### Build from source
+
 ```
 cd /<source_root>/
 git clone https://github.com/google/protobuf.git
@@ -264,6 +299,12 @@ Origin: https://github.com/ibmruntimes/v8z
    google/protobuf/stubs/atomicops_internals_x86_gcc.h           \
 ```
 
+For RHEL, you need first to 
+```
+yum install libstdc++-static
+```
+and note that this package is from the `rhel-s390x-server-7-optional` repo on RHEL, so you need to get the repo configured first.
+
 Then,
 ```
 git apply s390x.patch
@@ -380,17 +421,153 @@ mvn install:install-file -DgroupId=io.grpc -DartifactId=protoc-gen-grpc-java -Dv
 ```
 
 #### Build Thrift compiler
+
+##### Install dependencies
+
+Ubuntu:
+```
+apt-get install bison flex g++ libboost1.61-all-dev libevent-dev libssl-dev pkg-config
+```
+
+RHEL:
+```
+yum install bison flex gcc-c++ libevent-devel openssl pkgconfig
+```
+
+SLES:
+```
+zypper install bison flex gcc-c++ libevent-devel libopenssl-devel pkg-config
+```
+
+##### Build from source
+
 ```
 cd /<source_root>/
 git clone https://github.com/apache/thrift.git
 cd thrift
 git checkout 0.9.3
-apt-get install automake bison flex g++ git libboost1.61-all-dev libevent-dev libssl-dev libtool make pkg-config
 ./bootstrap.sh
 ./configure
 make
 mkdir -p /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/
 cp compiler/cpp/thrift /<source_root>/onos/protocols/bmv2/thrift-api/target/thrift-compiler/thrift-linux-s390_64.exe
+```
+
+#### Build Openjfx
+
+##### Install dependencies
+
+For RHEL
+```
+yum install -y mercurial gperf ksh libpng12-devel libjpeg-devel libxml2-devel libxslt-devel systemd-devel glib2-devel  gtk2-devel libXtst-devel pango-devel freetype-deve cmake ruby ant
+export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0/
+export JDK_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0/
+```
+
+For SLES
+```
+zypper install -y mercurial gperf mksh libpng12-devel libjpeg62-devel libxml2-devel libxslt-devel systemd-devel glib2-devel gtk2-devel libXtst-devel pango-devel freetype-devel cmake ruby ant
+export JAVA_HOME=/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/
+export JDK_HOME=/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/
+```
+
+Install gradle-1.8 for java 8
+```
+cd /<source_root>
+wget https://services.gradle.org/distributions/gradle-1.8-bin.zip
+mkdir /opt/gradle
+unzip -d /opt/gradle gradle-1.8-bin.zip
+export PATH=$PATH:/opt/gradle/gradle-1.8/bin
+```
+
+##### Build from source
+```
+hg clone http://hg.openjdk.java.net/openjfx/8u-dev/rt
+cd rt
+```
+
+Make changes to `./build.gradle`
+```diff
+250c250
+< ext.IS_64 = OS_ARCH.toLowerCase().contains("64")
+---
+> ext.IS_64 = OS_ARCH.toLowerCase().contains("64") || OS_ARCH.contains("s390x")
+707c708
+< } else if (IS_LINUX && OS_ARCH != "i386" && OS_ARCH != "amd64") {
+---
+> } else if (IS_LINUX && OS_ARCH != "i386" && OS_ARCH != "amd64" && OS_ARCH != "s390x") {
+```
+
+For SLES only, make changes to `./modules/swing/src/main/java/javafx/embed/swing/JFXPannel.java`
+```diff
+83a84
+> import sun.java2d.SurfaceData;
+626a628,645
+>     // FIXME: once we move to JDK 9 as the boot JDK we should remove the
+>     // reflection code from this method, consider changing it to
+>     // use double rather than int, and account for the possibility of
+>     // a different scale factor in X and Y.
+>     private int getDefaultScale(SurfaceData surfaceData) {
+>         /*
+>         double scale = surfaceData.getDefaultScaleX();
+>         */
+>         double scale = 1;
+>         try {
+>             Method meth = SurfaceData.class.getMethod("getDefaultScaleX");
+>             scale = (Double)meth.invoke(surfaceData);
+>         } catch (Exception ex) {
+>         }
+>
+>         return (int)Math.round(scale);
+>     }
+>
+723c742
+<                 newScaleFactor = ((SunGraphics2D)g).surfaceData.getDefaultScaleX();
+---
+>                 newScaleFactor = getDefaultScale(((SunGraphics2D)g).surfaceData);
+```
+
+Then
+```
+gradle
+```
+
+After the building process is finished, for RHEL,
+```
+cp ./build/sdk/rt/lib/ext/jfxrt.jar /usr/lib/jvm/java/jre/lib/ext/
+cp ./build/sdk/rt/lib/jfxswt.jar /usr/lib/jvm/java/jre/lib/
+```
+
+For SLES
+```
+cp ./build/sdk/rt/lib/ext/jfxrt.jar /usr/lib64/jvm/java/jre/lib/ext/
+cp ./build/sdk/rt/lib/jfxswt.jar /usr/lib64/jvm/java/jre/lib/
+```
+
+#### Install JNA
+For Ubuntu
+```
+apt-get install libjna-java
+```
+
+For SLES and RHEL, you have to build JNA from source. To install dependencies, for SLES
+```
+zypper install -y libX11-6 libX11-devel libXt6 libXt-devel ant-junit
+```
+and for RHEL
+```
+yum install -y libX11 libX11-devel libXt libXt-devel ant-junit
+```
+
+Then build from source
+```
+cd /<source_root>
+git clone https://github.com/java-native-access/jna.git
+cd jna
+git checkout 4.2.2
+ant
+cp build/native-linux-s390x/libjnidispatch.so /usr/lib64/jvm/java/jre/lib/s390x/
+cp build/jna.jar /usr/share/java
 ```
 
 ### Step 2: Build ONOS
