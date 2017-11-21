@@ -91,8 +91,8 @@ This article provides instructions to install two different types of JDK: [IBM S
 
 * RHEL
    ```
-   export JAVA_HOME=/usr/lib/jvm/java-1.8.0-ibm *****wrong
-   export JDK_HOME=/usr/lib/jvm/java-1.8.0-ibm **** wrong
+   export JAVA_HOME=/usr/lib/jvm/java-openjdk
+   export JDK_HOME=/usr/lib/jvm/java-openjdk
    ```
 
 * SLES
