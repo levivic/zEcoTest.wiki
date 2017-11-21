@@ -128,7 +128,7 @@ This article provides instructions to install two different types of JDK: [IBM S
    ```
    vim /<source_root>/Applications/apache-karaf-3.0.8/etc/org.apache.karaf.features.cfg
    ```
-Locate the `featuresRepositories` and append the following line (will need a comma before appending the text to separate from the previous value):
+   Locate the `featuresRepositories` and append the following line (will need a comma before appending the text to separate from the previous value):
    ```
    mvn:org.onosproject/onos-features/1.5.0-SNAPSHOT/xml/features
    ```
