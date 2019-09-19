@@ -1,6 +1,6 @@
 # Building Swift 5.1
 
-The instructions specify the steps to build Swift version 5.1 on Linux on IBM Z for following distributions:
+The instruction specifies the steps to build Swift version 5.1 on Linux on IBM Z for the following distribution:
 
 * Ubuntu (18.04)
 
@@ -8,18 +8,16 @@ The instructions specify the steps to build Swift version 5.1 on Linux on IBM Z 
 
 * _When following the steps below please use a standard permission user unless otherwise specified._
 
-* _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+* _The directories /<source_root>/, /<install_dir>/ will be referred to in these instructions, and these are temporary writable directories anywhere you'd like to place them._
 
 ## Option 1. Build using script
 
 If you want to build using manual steps, go to **[Option 2](https://github.com/levivic/zEcoTest/wiki/_new#option-2-build-manually)**.
 
-Use the following commands to build Swift using the build script. Please make sure you have wget installed.
+Otherwise, use the following commands to build Swift 5.1 with the build script. Please make sure you have _wget_ command installed.
 
 ```
 wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Swift/5.1/build_Swift.sh
-
-# Build Swift
 sh build_Swift.sh
 ```
 
@@ -37,14 +35,10 @@ sudo apt-get install -y git autoconf libtool git cmake ninja-build python \
 ```
 
 ### 2. Obtain the source code and apply patches
-
 #### 2.1 Obtain the source code
-
 ```
 mkdir -p /<source_root>/
 cd /<source_root>/
-git config --global user.email "<you@example.com>"
-git config --global user.name "<Your Name>"
 git clone https://github.com/apple/swift.git
 cd swift
 git checkout swift-5.1-branch
@@ -52,7 +46,11 @@ git checkout swift-5.1-branch
 ```
 
 #### 2.2 Apply patches to Swift
+
+You need to configure your git username and email address before picking up any patches.
 ```
+git config --global user.email "<you@example.com>"
+git config --global user.name "<Your Name>"
 git fetch
 git cherry-pick cacf9c72b6f5ca7249dcf4b1cb81de6d8b120acb
 git cherry-pick 04976e1a75d37592d6d6d688de07a210d0c046ef
