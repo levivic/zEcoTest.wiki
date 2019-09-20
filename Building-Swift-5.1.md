@@ -73,6 +73,12 @@ cd ../lldb
 git fetch
 git cherry-pick 852d35a9c161fd44222b14ebe10fb06529c96817
 ```
+#### 3.5 Apply patches to Swift Package Manager
+```
+cd ../swiftpm
+git fetch
+git cherry-pick b8768525da66690622b37ce8ebc034945604154e
+```
 ### Step 4. Build Swift 5.1 and its components 
 ```
 cd $SOURCE_ROOT
