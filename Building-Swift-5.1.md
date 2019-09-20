@@ -1,29 +1,14 @@
 # Building Swift 5.1
-
-The instruction specifies the steps to build Swift version 5.1 on Linux on IBM Z for the following distribution:
-
+The instructions provided below specify the steps to build Swift v5.1 on Linux on IBM Z for
 * Ubuntu (18.04)
 
 **_General Notes:_**
-
 * _When following the steps below please use a standard permission user unless otherwise specified._
-
 * _The directories /<source_root>/, /<install_dir>/ will be referred to in these instructions, and these are temporary writable directories anywhere you'd like to place them._
+### Step 1. Build using script
+The script is not available at this moment, so please go to Step 2
 
-## Option 1. Build using script
-
-If you want to build using manual steps, go to **[Option 2](https://github.com/levivic/zEcoTest/wiki/_new#option-2-build-manually)**.
-
-Otherwise, use the following commands to build Swift 5.1 with the build script. Please make sure you have _wget_ command installed.
-
-```
-wget https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/Swift/5.1/build_Swift.sh
-sh build_Swift.sh
-```
-
-## Option 2. Build manually 
-### 1. Install the system dependencies
-
+### Step 2. Install the dependencies
 * Ubuntu (18.04)
 ```
 sudo apt-get update
@@ -33,20 +18,19 @@ sudo apt-get install -y git autoconf libtool git cmake ninja-build python \
         libsqlite3-dev swig libpython-dev libncurses5-dev \
         pkg-config libcurl4-openssl-dev systemtap-sdt-dev tzdata clang
 ```
-
-### 2. Obtain the source code and apply patches
-#### 2.1 Obtain the source code
+### Step 3. Obtain the source code and apply patches
+#### 3.1 Obtain the source code
 ```
-mkdir -p /<source_root>/
-cd /<source_root>/
+export SOURCE_ROOT=/<source_root>/
+export INSTALL_DIR=/<install_dir>/
+mkdir -p $SOURCE_ROOT
+cd $SOURCE_ROOT
 git clone https://github.com/apple/swift.git
 cd swift
 git checkout swift-5.1-branch
 ./utils/update-checkout --clone --scheme swift-5.1-branch
 ```
-
-#### 2.2 Apply patches to Swift
-
+#### 3.2 Apply patches to Swift
 You need to configure your git username and email address before picking up any patches.
 ```
 git config --global user.email "<you@example.com>"
@@ -76,41 +60,38 @@ git remote add loz https://github.com/linux-on-ibm-z/swift.git
 git fetch loz
 git cherry-pick cbf68876f51fa804fd538b4f2ad0b2f70c893a57
 ```
-
-#### 2.3 Apply patches to Swift Foundation
+#### 3.3 Apply patches to Swift Foundation
 ```
 cd ../swift-corelibs-foundation/
 git remote add loz https://github.com/linux-on-ibm-z/swift-corelibs-foundation.git
 git fetch loz
 git cherry-pick 68412be28a843e37e0be2557669d13024443d718
 ```
-
-#### 2.4 Apply patches to Swift LLDB
+#### 3.4 Apply patches to Swift LLDB
 ```
 cd ../lldb
 git fetch
 git cherry-pick 852d35a9c161fd44222b14ebe10fb06529c96817
 ```
-
-#### 2.5 Apply patches to Swift Package Manager
+### Step 4. Build Swift 5.1 and its components 
 ```
-cd ../swiftpm
-git remote add loz https://github.com/linux-on-ibm-z/swift-package-manager.git
-git fetch loz
-git cherry-pick b8768525da66690622b37ce8ebc034945604154e
+cd $SOURCE_ROOT
+env LD_LIBRARY_PATH=$SOURCE_ROOT/build/buildbot_linux/swift-linux-s390x/lib/swift/linux/s390x/:$SOURCE_ROOT/build/buildbot_linux/swift-linux-s390x/libdispatch-prefix/lib/ $SOURCE_ROOT/swift/utils/build-script --preset=buildbot_linux,no_test install_destdir=$INSTALL_DIR installable_package=$INSTALL_DIR/install.tar.gz
 ```
-
-### 3. Build Swift 5.1 and its components without running tests
+### Step 5. Run tests for Swift, Swift Foundation and Swift Package Manager (Optional)
 ```
-cd /<source_root>/
-env LD_LIBRARY_PATH=/<source_root>/build/buildbot_linux/swift-linux-s390x/lib/swift/linux/s390x/:/<source_root>/build/buildbot_linux/swift-linux-s390x/libdispatch-prefix/lib/ /<source_root>/swift/utils/build-script --preset=buildbot_linux,no_test install_destdir=/<install_dir>/ installable_package=/<install_dir>/install.tar.gz
-```
-
-### 4. Run tests for Swift, Swift Foundation and Swift Package Manager
-```
-cd /<source_root>/
+cd $SOURCE_ROOT
 cp -r ./build/buildbot_linux/swift-linux-s390x/lib/swift/linux/s390x/* build/buildbot_linux/swift-linux-s390x/lib/swift/linux/
 cp -r ./build/buildbot_linux/swift-linux-s390x/libdispatch-prefix/lib/* build/buildbot_linux/swift-linux-s390x/lib/swift/linux/
+env LD_LIBRARY_PATH=$INSTALL_DIR/usr/lib/swift/linux $SOURCE_ROOT/swift/utils/build-script --assertions --no-swift-stdlib-assertions --swift-enable-ast-verifier=0 '--swift-install-components=autolink-driver;compiler;clang-resource-dir-symlink;stdlib;swift-remote-mirror;sdk-overlay;parser-lib;toolchain-tools;license;sourcekit-inproc' '--llvm-install-components=llvm-cov;llvm-profdata;IndexStore;clang;clang-headers;compiler-rt;clangd' --llbuild --swiftpm --xctest --libicu --libcxx --build-ninja --install-swift --install-lldb --install-llbuild --install-swiftpm --install-xctest --install-libicu --install-prefix=/usr --install-libcxx --install-sourcekit-lsp --build-swift-static-stdlib --build-swift-static-sdk-overlay --build-swift-stdlib-unittest-extra --test-installable-package --install-destdir=/home/ubuntu/swift-5.1/swift-install --installable-package=/home/ubuntu/swift-5.1/swift-install/install.tar.gz --build-subdir=buildbot_linux --lldb --release --test --validation-test --long-test --stress-test --test-optimized --foundation --libdispatch --indexstore-db --sourcekit-lsp '--lit-args=-v --time-tests' --lldb-test-swift-only --install-foundation --install-libdispatch --reconfigure --skip-test-cmark --skip-test-lldb --skip-test-llbuild --skip-test-xctest --skip-test-libdispatch --skip-test-playgroundsupport --skip-test-libicu --skip-test-indexstore-db --skip-test-sourcekit-lsp
+```
 
-env LD_LIBRARY_PATH=/<insatll_dir>/usr/lib/swift/linux /<source_root>/swift/utils/build-script --assertions --no-swift-stdlib-assertions --swift-enable-ast-verifier=0 '--swift-install-components=autolink-driver;compiler;clang-resource-dir-symlink;stdlib;swift-remote-mirror;sdk-overlay;parser-lib;toolchain-tools;license;sourcekit-inproc' '--llvm-install-components=llvm-cov;llvm-profdata;IndexStore;clang;clang-headers;compiler-rt;clangd' --llbuild --swiftpm --xctest --libicu --libcxx --build-ninja --install-swift --install-lldb --install-llbuild --install-swiftpm --install-xctest --install-libicu --install-prefix=/usr --install-libcxx --install-sourcekit-lsp --build-swift-static-stdlib --build-swift-static-sdk-overlay --build-swift-stdlib-unittest-extra --test-installable-package --install-destdir=/home/ubuntu/swift-5.1/swift-install --installable-package=/home/ubuntu/swift-5.1/swift-install/install.tar.gz --build-subdir=buildbot_linux --lldb --release --test --validation-test --long-test --stress-test --test-optimized --foundation --libdispatch --indexstore-db --sourcekit-lsp '--lit-args=-v --time-tests' --lldb-test-swift-only --install-foundation --install-libdispatch --reconfigure --skip-test-cmark --skip-test-lldb --skip-test-llbuild --skip-test-xctest --skip-test-libdispatch --skip-test-playgroundsupport --skip-test-libicu --skip-test-indexstore-db --skip-test-sourcekit-lsp
+### Step 6. Verify installation
+```
+$INSTALL_DIR/usr/bin/swift --version
+```
+You should see the following output:
+```
+Swift version 5.1-dev (LLVM <***>, Swift <***>)
+Target: s390x-ibm-linux
 ```
