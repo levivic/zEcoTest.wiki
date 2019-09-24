@@ -6,7 +6,19 @@ The instructions provided below specify the steps to build Swift v5.1 on Linux o
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _The directories /<source_root>/, /<install_dir>/ will be referred to in these instructions, and these are temporary writable directories anywhere you'd like to place them._
 ### Step 1. Build using script
-The script is not available at this moment, so please go to Step 2
+If you want to build using manual steps, go to STEP 2.
+
+Use the following commands to build Swift 5.1 using the build script. Please make sure you have wget installed.
+```
+wget https://github.com/linux-on-ibm-z/scripts/blob/master/Swift/build_swift_51.sh
+
+# Configure Git User Name and Email
+export GIT_USER_NAME = <your_git_user_name>
+export GIT_USER_EMAIL = <your_git_user_email>
+
+# Build Swift
+bash build_swift_51.sh
+```
 
 ### Step 2. Install the dependencies
 * Ubuntu (18.04)
@@ -33,8 +45,8 @@ git checkout swift-5.1-branch
 #### 3.2 Apply patches to Swift
 You need to configure your git username and email address before picking up any patches.
 ```
-git config --global user.email "<you@example.com>"
-git config --global user.name "<Your Name>"
+git config --global user.email "<your_git_user_email>"
+git config --global user.name "<your_git_user_name>"
 git fetch
 git cherry-pick cacf9c72b6f5ca7249dcf4b1cb81de6d8b120acb
 git cherry-pick 04976e1a75d37592d6d6d688de07a210d0c046ef
