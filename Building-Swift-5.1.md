@@ -17,7 +17,7 @@ export GIT_USER_NAME = <your_git_user_name>
 export GIT_USER_EMAIL = <your_git_user_email>
 
 # Build Swift
-bash build_swift_51.sh
+bash build_swift_51.sh [Provide -t option for executing build with tests]
 ```
 
 ### Step 2. Install the dependencies
